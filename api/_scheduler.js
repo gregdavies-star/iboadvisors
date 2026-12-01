@@ -21,7 +21,12 @@
 
    Links (LINKS):
      partner  michael-chasen/ibo-discussion. Michael's personal link, used by
-              /partnerschedule. Fixed; never overridden.
+              /partnerschedule for first meetings. Fixed; never overridden.
+     partnerFollowup
+              Michael's follow-up page, used by /partnerschedule for second and
+              later meetings (its meeting name is "Follow-up re: Independent
+              Buyout (IBO) Meeting"). Default michael-chasen/ibo-follow-up;
+              env IBO_PARTNER_FOLLOWUP_SLUG overrides it.
      michael  Michael only, for bands $10M - $20M, $20M+ and $10M+. Default
               michael-chasen/ibo-discussion; env IBO_BOOK_SLUG_MICHAEL
               overrides it.
@@ -53,7 +58,8 @@
        endpoint (/book's and the partner ones) passes halfHourOnly, so only
        :00 and :30 starts are offered or bookable.
 
-   Token scopes (IBO_HUBSPOT_SERVICE_KEY):
+   Token scopes (IBO_HUBSPOT_SERVICE_KEY, a HubSpot SERVICE KEY: Development >
+   Keys > Service keys, not a legacy private app):
      scheduler.meetings.meeting-link.read   required (availability, link
                                             details, booking)
      crm.objects.contacts.read              optional; findContactBand() uses
@@ -158,6 +164,9 @@ export function blackoutImpliesMore(now, timezone, monthOffset, blackouts = BLAC
 
 export const LINKS = {
   partner: { slug: SLUG },
+  // /partnerschedule second and later meetings: Michael only, titled
+  // "Follow-up re: Independent Buyout (IBO) Meeting" on the scheduling page.
+  partnerFollowup: { slug: process.env.IBO_PARTNER_FOLLOWUP_SLUG || 'michael-chasen/ibo-follow-up' },
   michael: { slug: process.env.IBO_BOOK_SLUG_MICHAEL || 'michael-chasen/ibo-discussion' },
   team: { slug: process.env.IBO_BOOK_SLUG_TEAM || 'michael-chasen/discussing-the-ibo' },
 };

@@ -3,7 +3,7 @@
 
    Open 30-minute slots and the booking questions for the public booking
    page /book. A thin, read-only proxy over HubSpot's scheduler API, so the
-   private app token never reaches the browser.
+   service key never reaches the browser.
 
      GET /api/availability?timezone=America/Chicago&monthOffset=0&band=%2410M%20-%20%2420M&email=jane%40example.com
        -> 200 { timezone, monthOffset, calendar: 'michael' | 'team',
@@ -58,7 +58,7 @@
    not_configured, 504 upstream_timeout, 502 upstream_error (with HubSpot's
    status). Same shapes as /api/partner-availability.
 
-   Environment: IBO_HUBSPOT_SERVICE_KEY (HubSpot private app token with
+   Environment: IBO_HUBSPOT_SERVICE_KEY (HubSpot service key with
    scheduler.meetings.meeting-link.read). Missing -> 503, never a token echo.
    Every response is JSON with Cache-Control: no-store.
    ========================================================================== */

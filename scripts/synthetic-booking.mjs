@@ -18,9 +18,14 @@
                      link), even days $3M - $10M (the round robin). Every
                      third day the cell number is given on the form, to test
                      that the step is skipped.
-     Flow "partner": /partnerschedule (a test partner referring a test
-                     client, $12M EBITDA) -> Michael's link -> confirmation.
-                     The partner page has no cell-phone step.
+     Flow "partner": /partnerschedule as a first-time rep: email -> the
+                     rep's details (name, cell; no code, the rep has no
+                     clients yet) -> a new test client ($12M EBITDA) ->
+                     Michael's link -> confirmation. The rep's own HubSpot
+                     contact is created too and cleaned up with the client.
+                     Follow-ups are not exercised daily: they need a first
+                     meeting that has already taken place
+                     (npm run test:partner / test:partner-ui cover them).
 
    Identities: greg+synthetic-<flow>-<run id>@iboadvisors.com (and
    greg+synthetic-partnerref-<run id>@... for the referring partner). The
@@ -88,6 +93,14 @@ async function newPage(browser) {
     if (DRY_RUN && route.request().method() === 'POST') {
       if (host === 'api.hsforms.com') return route.fulfill({ contentType: 'application/json', body: '{"inlineMessage":"dry run"}' });
       if (pathname === '/api/book-event') return route.fulfill({ status: 204, body: '' });
+      // The rep sign-in creates the rep's HubSpot contact on 'register'.
+      if (pathname === '/api/partner-session') {
+        const b = JSON.parse(route.request().postData() || '{}');
+        const reply = b.action === 'start' ? { status: 'new' }
+          : b.action === 'register' ? { status: 'signed_in', verified: false, rep: { firstName: b.firstName, lastName: b.lastName, email: b.email, cell: b.cell }, opportunities: [] }
+            : b.action === 'check_client' ? { result: 'ok' } : { status: 'none' };
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify(reply) });
+      }
       if (pathname === '/api/book' || pathname === '/api/partner-book') {
         const b = JSON.parse(route.request().postData() || '{}');
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify({
@@ -230,13 +243,21 @@ async function partnerFlow(browser) {
   const { context, page, blocked } = await newPage(browser);
   try {
     await page.goto(`${SITE}/partnerschedule`);
+    const tag = RUN_ID.replace(/\D/g, '').slice(-6);
+    await page.fill('#ps-rep-email', partner);
+    await page.click('#ps-email-submit');
+    await page.locator('#ps-rep-first').waitFor({ state: 'visible' });
+    await page.fill('#ps-rep-first', 'Synthetic');
+    await page.fill('#ps-rep-last', `Partner${tag}`);
+    await page.fill('#ps-rep-cell', '(555) 010-0100');
+    await page.click('#ps-rep-submit');
+    await page.locator('#ps-client-name').waitFor({ state: 'visible' });
     await page.fill('#ps-client-name', `Synthetic Client${RUN_ID.replace(/\D/g, '').slice(-6)}`);
     await page.fill('#ps-client-email', client);
     await page.fill('#ps-client-revenue', '60M');
     await page.fill('#ps-client-ebitda', '12M');
     await page.keyboard.press('Escape').catch(() => {});
-    await page.fill('#ps-partner-name', `Synthetic Partner${RUN_ID.replace(/\D/g, '').slice(-6)}`);
-    await page.fill('#ps-partner-email', partner);
+    await page.keyboard.press('Tab').catch(() => {});
     await page.click('#ps-form-submit');
     result.slotLabel = await pickLatestSlot(page, 'ps', 'ps-time');
     log(`partner: picked ${result.slotLabel}`);

@@ -3,7 +3,7 @@
 
    Open 30-minute slots on Michael Chasen's "IBO Discussion" scheduling page,
    for the referral-partner page at /partnerschedule. A thin, read-only proxy
-   over HubSpot's scheduler API, so the private app token never reaches the
+   over HubSpot's scheduler API, so the service key never reaches the
    browser.
 
      GET /api/partner-availability?timezone=America/Chicago&monthOffset=0
@@ -15,6 +15,9 @@
                   HubSpot uses it to decide which calendar month
                   monthOffset counts from.
      monthOffset  Integer 0..6 (0 = the current month in that zone).
+     kind         'first' (default): Michael's "IBO Discussion" link.
+                  'followup': his follow-up page (LINKS.partnerFollowup),
+                  for second and later meetings. Nothing else is accepted.
 
    This file holds only the handler and its query parsing. The slug, the
    meeting length, the HubSpot call and the slot clean-up (Michael's busy
@@ -26,7 +29,7 @@
    meeting that ends at :15). The client never chooses which calendar it
    reads.
 
-   Environment: IBO_HUBSPOT_SERVICE_KEY (HubSpot private app token with
+   Environment: IBO_HUBSPOT_SERVICE_KEY (HubSpot service key with
    scheduler.meetings.meeting-link.read). Missing -> 503, never a token echo.
    Every response is JSON with Cache-Control: no-store.
    ========================================================================== */
@@ -56,6 +59,12 @@ export default async function handler(req, res) {
     monthOffset = Number(rawOffset);
   }
 
+  const rawKind = queryParam(req, 'kind');
+  if (rawKind !== undefined && rawKind !== '' && rawKind !== 'first' && rawKind !== 'followup') {
+    return send(res, 400, { error: 'invalid_kind', message: 'kind must be first or followup.' });
+  }
+  const link = rawKind === 'followup' ? LINKS.partnerFollowup : LINKS.partner;
+
   const token = process.env.IBO_HUBSPOT_SERVICE_KEY;
   if (!token) {
     console.error('[partner-availability] IBO_HUBSPOT_SERVICE_KEY is not set');
@@ -63,7 +72,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { slots, hasMore } = await fetchAvailability(token, timezone, monthOffset, { slug: LINKS.partner.slug, halfHourOnly: true });
+    const { slots, hasMore } = await fetchAvailability(token, timezone, monthOffset, { slug: link.slug, halfHourOnly: true });
     return send(res, 200, { timezone, monthOffset, slots, hasMore });
   } catch (err) {
     const timedOut = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
