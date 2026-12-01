@@ -10,7 +10,10 @@
                 band: <band used> | null, bandSource: 'contact' | 'request' | 'none',
                 slots: [{ start, end }], hasMore,
                 questions: [{ name, label, required, type, options }],
-                increment: <minutes> | null, questionsUnavailable?: true }
+                increment: <minutes> | null, requirePhone: <bool>,
+                questionsUnavailable?: true }
+          requirePhone is the IBO_REQUIRE_PHONE switch (api/_events.js):
+          when true, /book asks for a cell number before booking.
           start / end are epoch milliseconds (UTC), sorted, future only, and
           start only at :00 or :30 (HubSpot otherwise offers :15/:45 starts
           after a meeting that ends at :15).
@@ -64,6 +67,7 @@ import {
   fetchAvailability, fetchLinkDetails, findContactBand, cleanEmail, isValidTimeZone, isTimeout, linkForBand, LINKS, EBITDA_BANDS,
   MAX_MONTH_OFFSET, send, queryParam,
 } from './_scheduler.js';
+import { requirePhone } from './_events.js';
 
 const DEFAULT_TIMEZONE = 'America/New_York';
 
@@ -125,6 +129,7 @@ export default async function handler(req, res) {
       timezone, monthOffset, calendar, band, bandSource, slots, hasMore,
       questions: details ? details.questions : [],
       increment: details ? details.startTimeIncrementMinutes : null,
+      requirePhone: requirePhone(),
     };
     if (!details) body.questionsUnavailable = true;
     return send(res, 200, body);
