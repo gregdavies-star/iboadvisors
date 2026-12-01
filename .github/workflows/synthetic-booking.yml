@@ -1,12 +1,15 @@
 # Daily synthetic test booking: books one call through the Learn More form -> /book and one through
 # /partnerschedule on the live site, then has the dashboard delete everything the run created
-# (HubSpot contacts and meetings, the Google Calendar event, the dashboard rows). Fails, and posts to
-# Slack, when a booking does not go through or anything is left behind. See scripts/synthetic-booking.mjs.
+# (HubSpot contacts and meetings, the Google Calendar event, the dashboard rows). Fails, and sends Greg a
+# Pushover phone alert, when a booking does not go through or anything is left behind.
+# See scripts/synthetic-booking.mjs.
 #
 # Secrets (Settings > Secrets and variables > Actions):
 #   SYNTHETIC_CLEANUP_SECRET  required; the same value as on the iboadvisors-dashboard Vercel project
-#   IBO_ALERT_WEBHOOK_URL     optional; the Slack incoming webhook the site's alerts use
-# Run it by hand from the Actions tab ("Run workflow"), optionally for one flow or with a dry run.
+#   PUSHOVER_TOKEN            the Pushover application's API token (pushover.net > Your Applications)
+#   PUSHOVER_USER             Greg's Pushover user key (top of the pushover.net dashboard)
+# Run it by hand from the Actions tab ("Run workflow"): optionally one flow, a dry run, or just a test
+# alert to check the phone notification.
 name: Synthetic booking
 
 on:
@@ -20,6 +23,11 @@ on:
         default: "ibo,partner"
       dry_run:
         description: "Dry run: check the live pages, book nothing, create nothing"
+        type: boolean
+        required: false
+        default: false
+      test_alert:
+        description: "Only send a test alert to the phone (no booking)"
         type: boolean
         required: false
         default: false
@@ -37,29 +45,48 @@ jobs:
     timeout-minutes: 30
     env:
       SYNTHETIC_CLEANUP_SECRET: ${{ secrets.SYNTHETIC_CLEANUP_SECRET }}
-      IBO_ALERT_WEBHOOK_URL: ${{ secrets.IBO_ALERT_WEBHOOK_URL }}
+      PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
+      PUSHOVER_USER: ${{ secrets.PUSHOVER_USER }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       FLOWS: ${{ github.event.inputs.flows || 'ibo,partner' }}
       DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
       SUMMARY_FILE: synthetic-summary.json
       SCREENSHOT_DIR: synthetic-shots
     steps:
+      - name: Test alert only
+        if: github.event.inputs.test_alert == 'true'
+        run: |
+          if [ -z "$PUSHOVER_TOKEN" ] || [ -z "$PUSHOVER_USER" ]; then
+            echo "::error::PUSHOVER_TOKEN and PUSHOVER_USER secrets are not both set"; exit 1
+          fi
+          curl -sS --fail-with-body https://api.pushover.net/1/messages.json \
+            --form-string "token=$PUSHOVER_TOKEN" --form-string "user=$PUSHOVER_USER" \
+            --form-string "title=IBO test alert" \
+            --form-string "message=Phone alerts for the daily booking test are working." \
+            --form-string "url=$RUN_URL" --form-string "url_title=Open the run"
+          echo; echo "Test alert sent."
+
       - uses: actions/checkout@v4
+        if: github.event.inputs.test_alert != 'true'
 
       - uses: actions/setup-node@v4
+        if: github.event.inputs.test_alert != 'true'
         with:
           node-version: 20
 
       - name: Install Playwright (Chromium only)
+        if: github.event.inputs.test_alert != 'true'
         run: |
           npm install --no-save --no-package-lock playwright@1.49.1
           npx playwright install --with-deps chromium
 
       - name: Book and clean up
         id: run
+        if: github.event.inputs.test_alert != 'true'
         run: node scripts/synthetic-booking.mjs
 
       - name: Summary
-        if: always()
+        if: always() && github.event.inputs.test_alert != 'true'
         run: |
           {
             echo "### Synthetic booking"
@@ -86,16 +113,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Alert Slack
-        if: failure() && env.IBO_ALERT_WEBHOOK_URL != ''
+      # Any failure of the job (a booking that did not go through, anything left behind, or the job
+      # itself breaking) pages Greg's phone. Priority 1 = high: sounds even in quiet hours.
+      - name: Alert phone (Pushover)
+        if: failure() && github.event.inputs.test_alert != 'true' && env.PUSHOVER_TOKEN != '' && env.PUSHOVER_USER != ''
         run: |
-          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          TEXT=$(node -e '
+          MESSAGE=$(node -e '
             let lines = [];
             try {
               const s = require("./" + process.env.SUMMARY_FILE);
-              lines = s.flows.map((f) => `${f.flow}: test ${f.status}, clean-up ${(f.cleanup && (f.cleanup.status || f.cleanup.error)) || "unknown"}`);
-            } catch { lines = ["no summary"]; }
-            console.log(JSON.stringify({ text: ":rotating_light: Daily synthetic booking failed\n" + lines.join("\n") + "\n" + process.argv[1] }));
-          ' "$RUN_URL")
-          curl -sS -X POST -H 'Content-Type: application/json' --data "$TEXT" "$IBO_ALERT_WEBHOOK_URL" > /dev/null
+              lines = s.flows.map((f) => {
+                const c = f.cleanup || {};
+                let line = `${f.flow === "ibo" ? "Learn More -> /book" : "Partner page"}: booking ${f.status}, clean-up ${c.status || c.error || "unknown"}`;
+                if (f.error) line += `\n  ${f.error.split("\n")[0].slice(0, 160)}`;
+                if (c.remaining && (c.remaining.hubspotContacts || c.remaining.calendarEvents)) line += "\n  LEFT BEHIND: check HubSpot and the calendar";
+                for (const p of f.funnelProblems || []) line += `\n  ${p}`;
+                return line;
+              });
+            } catch { lines = ["The job failed before it finished (no summary). Open the run for the log."]; }
+            console.log(lines.join("\n"));
+          ')
+          curl -sS --fail-with-body https://api.pushover.net/1/messages.json \
+            --form-string "token=$PUSHOVER_TOKEN" --form-string "user=$PUSHOVER_USER" \
+            --form-string "priority=1" \
+            --form-string "title=IBO booking test FAILED" \
+            --form-string "message=$MESSAGE" \
+            --form-string "url=$RUN_URL" --form-string "url_title=Open the run"
