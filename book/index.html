@@ -208,7 +208,8 @@
   margin-top: var(--space-6); max-width: 760px; padding: var(--space-6) var(--space-8) var(--space-4);
   border: 1px solid var(--color-border); border-top: 2px solid var(--color-gold); border-radius: 2px; background: var(--color-white);
 }
-.bk-details[hidden] { display: none; }
+.bk-details[hidden], .bk-details__grid[hidden] { display: none; }
+.bk-field-hint { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--color-text-muted); }
 .bk-details__title { font-family: var(--font-display); font-weight: 600; color: var(--color-navy); font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem); line-height: 1.3; }
 .bk-details__slot { margin: var(--space-2) 0 var(--space-5); font-size: var(--text-sm); font-weight: 700; color: var(--color-navy); }
 .bk-details__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-6); }
@@ -425,7 +426,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <h2 class="bk-details__title" id="book-details-title">Your details</h2>
             <p class="bk-details__slot" id="book-details-slot" aria-live="polite"></p>
             <p class="bk-notice" id="book-details-notice" role="status" hidden></p>
-            <div class="bk-details__grid">
+            <div class="bk-details__grid" id="book-identity">
               <div class="ibo-field">
                 <label class="ibo-field__label" for="book-first">First name</label>
                 <input class="ibo-field__input" type="text" id="book-first" autocomplete="given-name" maxlength="100" required aria-describedby="book-first-error" />
@@ -440,6 +441,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <label class="ibo-field__label" for="book-email">Email</label>
                 <input class="ibo-field__input" type="email" id="book-email" autocomplete="email" maxlength="254" required aria-describedby="book-email-error" />
                 <p class="ibo-field__error bk-field-error" id="book-email-error" hidden></p>
+              </div>
+            </div>
+            <!-- Cell phone: shown while the cell-phone gate is on and the Learn More form did not supply a valid number. -->
+            <div class="bk-details__grid" id="book-phone-wrap" hidden>
+              <div class="ibo-field bk-details__full">
+                <label class="ibo-field__label" for="book-phone">Cell phone</label>
+                <input class="ibo-field__input" type="tel" id="book-phone" autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="book-phone-hint book-phone-error" />
+                <p class="bk-field-hint" id="book-phone-hint">Needed to confirm your call. We&rsquo;ll only use it to reach you about this meeting.</p>
+                <p class="ibo-field__error bk-field-error" id="book-phone-error" hidden></p>
               </div>
             </div>
             <!-- Required booking questions still unanswered, built by book.js. -->

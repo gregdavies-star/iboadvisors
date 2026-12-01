@@ -8,7 +8,7 @@
 
      POST /api/book   Content-Type: application/json
        { startTime, timezone, band?,
-         firstName, lastName, email,
+         firstName, lastName, email, phone?, sid?,
          answers?: { <question name>: <string>, ... } }
        -> 200 { ok: true, start, end, calendar: 'michael' | 'team',
                 band: <band> | null,
@@ -16,6 +16,7 @@
           hubspot.organizer (email / userId / names) is the Managing Partner
           the meeting landed on (on 'team', HubSpot's round robin picks).
        -> 400 { ok: false, error: 'missing_answers', message, missing: [names] }
+       -> 400 { ok: false, error: 'missing_phone', message } (cell-phone gate)
        -> 4xx/5xx { ok: false, error, message, status?, details? }
 
    Routing: the EBITDA band is taken from the visitor's HubSpot contact when
@@ -42,8 +43,21 @@
    known and one of the link's five options) are sent as they are and
    HubSpot has the last word.
 
+   Cell phone (added Dec 2026): `phone` is the visitor's cell number (10-15
+   digits). It answers the link's phone question (mobilephone on Michael's
+   link), so HubSpot stores it on the contact as Mobile Phone Number; a link
+   without a phone question cannot store it. While IBO_REQUIRE_PHONE is on
+   (see ./_events.js) a booking without a valid phone is a 400 missing_phone,
+   checked before anything is sent to HubSpot, so no booking can be made
+   without one. /partnerschedule (api/partner-book.js) is not affected.
+
+   Funnel: after a successful booking a `booked` event (with the page's
+   `sid`, when it sent one) is forwarded to the dashboard (./_events.js),
+   capped at 1.5 s and never affecting the response.
+
    Errors (error code -> HTTP status):
-     invalid_request 400, missing_answers 400, unsupported_media_type 415,
+     invalid_request 400, missing_answers 400, missing_phone 400,
+     unsupported_media_type 415,
      forbidden_origin 403, slot_unavailable 409 (the time is not an open
      :00/:30 slot on the routed link, or HubSpot reports a conflict),
      not_configured 503, rate_limited 503, upstream_timeout 504 (the booking
@@ -69,8 +83,9 @@ import { sendAlert } from './_alert.js';
 import {
   findSlot, fetchLinkDetails, findContactBand, linkForBand, isValidTimeZone, isTimeout, hubspotSubset,
   EBITDA_BANDS, LINK_BANDS, EBITDA_PROPERTY, CONFLICT_RE, LINKS, DURATION_MS, SCHEDULER_BASE,
-  send, clean, cleanEmail, header, sameOrigin, readBody,
+  send, clean, cleanEmail, cleanPhone, header, sameOrigin, readBody,
 } from './_scheduler.js';
+import { requirePhone, validSid, forwardEvents } from './_events.js';
 
 const MAX_LEAD_MS = 90 * 24 * 3600 * 1000; // ~90 days ahead
 const BOOK_TIMEOUT_MS = 20000;
@@ -112,6 +127,18 @@ export function validate(body, now = Date.now()) {
   const email = cleanEmail(body.email);
   if (!email) errors.push('email must be a valid email');
 
+  let phone = null;
+  if (body.phone !== undefined && body.phone !== null && body.phone !== '') {
+    phone = cleanPhone(body.phone);
+    if (!phone) errors.push('phone must be a phone number with 10-15 digits, or empty');
+  }
+
+  let sid = null;
+  if (body.sid !== undefined && body.sid !== null && body.sid !== '') {
+    sid = validSid(body.sid);
+    if (!sid) errors.push('sid must match ^[A-Za-z0-9_-]{8,64}$');
+  }
+
   let band = null;
   if (body.band !== undefined && body.band !== null && body.band !== '') {
     if (EBITDA_BANDS.includes(body.band)) band = body.band;
@@ -138,14 +165,23 @@ export function validate(body, now = Date.now()) {
   }
 
   if (errors.length) return { errors };
-  return { errors: [], value: { startTime, timezone, firstName, lastName, email, band, answers } };
+  return { errors: [], value: { startTime, timezone, firstName, lastName, email, phone, sid, band, answers } };
+}
+
+export function isPhoneQuestion(q) {
+  const name = String(q.name || '').toLowerCase();
+  return q.type === 'phone' || name === 'mobilephone' || name === 'phone';
 }
 
 // Which answers to send. `questions` null = the link's questions are unknown.
-export function buildFormFields(questions, answers, band) {
+// `phone` (the cell number) answers the link's phone question(s); when the
+// questions are unknown it is sent as mobilephone, the name HubSpot uses on
+// Michael's link.
+export function buildFormFields(questions, answers, band, phone = null) {
   if (!questions) {
     const out = { ...answers };
     if (band && !out[EBITDA_PROPERTY] && LINK_BANDS.includes(band)) out[EBITDA_PROPERTY] = band;
+    if (phone && !out.mobilephone && !out.phone) out.mobilephone = phone;
     return { missing: [], formFields: Object.entries(out).map(([name, value]) => ({ name, value })) };
   }
   const missing = [];
@@ -154,6 +190,7 @@ export function buildFormFields(questions, answers, band) {
     let value = answers[q.name];
     if (!value && q.name === EBITDA_PROPERTY && band &&
       (!q.options.length || q.options.some((o) => o.value === band))) value = band;
+    if (phone && isPhoneQuestion(q)) value = phone;
     if (value) formFields.push({ name: q.name, value });
     else if (q.required) missing.push(q.name);
   }
@@ -180,6 +217,9 @@ export default async function handler(req, res) {
   const now = Date.now();
   const { errors, value } = validate(body, now);
   if (errors.length) return send(res, 400, { ok: false, error: 'invalid_request', message: 'Invalid booking request.', details: errors });
+  if (requirePhone() && !value.phone) {
+    return send(res, 400, { ok: false, error: 'missing_phone', message: 'A cell phone number is required to confirm the booking.' });
+  }
 
   const token = process.env.IBO_HUBSPOT_SERVICE_KEY;
   if (!token) {
@@ -223,7 +263,7 @@ export default async function handler(req, res) {
 
   // 3. Required questions.
   const details = await detailsPromise;
-  const { missing, formFields } = buildFormFields(details ? details.questions : null, value.answers, band);
+  const { missing, formFields } = buildFormFields(details ? details.questions : null, value.answers, band, value.phone);
   if (missing.length) {
     console.info('[book] required answers missing', { calendar, count: missing.length });
     return send(res, 400, {
@@ -291,6 +331,29 @@ export default async function handler(req, res) {
     bandSource,
     questionsKnown: !!details,
     timesFromHubSpot: hubspot.start !== undefined,
+    phoneStored: !!value.phone && formFields.some((f) => f.value === value.phone),
   });
+  // A cell number the link has no question for is lost: tell the team so the
+  // question gets added to that scheduling page (throttled by sendAlert).
+  if (requirePhone() && value.phone && !formFields.some((f) => f.value === value.phone)) {
+    await sendAlert({
+      title: 'Booking cell number not stored: the scheduling page has no phone question',
+      signature: `phone_not_stored|${calendar}`,
+      fields: { calendar, slug, fix: 'Add an optional "Mobile Phone Number" question to this scheduling page in HubSpot.' },
+    });
+  }
+  await forwardEvents([{
+    sid: value.sid || `server-${Math.random().toString(36).slice(2, 12)}`,
+    event: 'booked',
+    occurredAt: Date.now(),
+    email: value.email.toLowerCase(),
+    firstName: value.firstName,
+    lastName: value.lastName,
+    band: band || undefined,
+    calendar,
+    slotStart: start,
+    host: hubspot.organizer && typeof hubspot.organizer.email === 'string' ? hubspot.organizer.email : undefined,
+    gateOn: requirePhone(),
+  }]);
   return send(res, 200, { ok: true, start, end, calendar, band, hubspot });
 }
