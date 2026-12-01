@@ -19,6 +19,8 @@
     "test:attribution": "node scripts/test-attribution.mjs",
     "test:scheduler": "node scripts/test-scheduler.mjs",
     "test:blackout": "node scripts/test-blackout.mjs",
-    "test:errors": "node scripts/test-error-reporting.mjs"
+    "test:errors": "node scripts/test-error-reporting.mjs",
+    "test:phone": "node scripts/test-phone-gate.mjs",
+    "test:book-ui": "node scripts/test-book-ui.mjs"
   }
 }

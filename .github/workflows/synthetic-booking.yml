@@ -1,0 +1,101 @@
+# Daily synthetic test booking: books one call through the Learn More form -> /book and one through
+# /partnerschedule on the live site, then has the dashboard delete everything the run created
+# (HubSpot contacts and meetings, the Google Calendar event, the dashboard rows). Fails, and posts to
+# Slack, when a booking does not go through or anything is left behind. See scripts/synthetic-booking.mjs.
+#
+# Secrets (Settings > Secrets and variables > Actions):
+#   SYNTHETIC_CLEANUP_SECRET  required; the same value as on the iboadvisors-dashboard Vercel project
+#   IBO_ALERT_WEBHOOK_URL     optional; the Slack incoming webhook the site's alerts use
+# Run it by hand from the Actions tab ("Run workflow"), optionally for one flow or with a dry run.
+name: Synthetic booking
+
+on:
+  schedule:
+    - cron: "40 11 * * *" # 06:40 US Eastern (EST); 07:40 in summer
+  workflow_dispatch:
+    inputs:
+      flows:
+        description: "Flows to run (ibo, partner or ibo,partner)"
+        required: false
+        default: "ibo,partner"
+      dry_run:
+        description: "Dry run: check the live pages, book nothing, create nothing"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synthetic-booking
+  cancel-in-progress: false
+
+jobs:
+  book-and-clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SYNTHETIC_CLEANUP_SECRET: ${{ secrets.SYNTHETIC_CLEANUP_SECRET }}
+      IBO_ALERT_WEBHOOK_URL: ${{ secrets.IBO_ALERT_WEBHOOK_URL }}
+      FLOWS: ${{ github.event.inputs.flows || 'ibo,partner' }}
+      DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
+      SUMMARY_FILE: synthetic-summary.json
+      SCREENSHOT_DIR: synthetic-shots
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright (Chromium only)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Book and clean up
+        id: run
+        run: node scripts/synthetic-booking.mjs
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Synthetic booking"
+            if [ -f "$SUMMARY_FILE" ]; then
+              node -e '
+                const s = require("./" + process.env.SUMMARY_FILE);
+                for (const f of s.flows) {
+                  const c = f.cleanup || {};
+                  console.log(`- **${f.flow}**: test ${f.status}${f.error ? " (" + f.error.split("\n")[0] + ")" : ""}; ` +
+                    `clean-up ${c.status || c.error || "unknown"}; slot ${f.slotLabel || "-"}; host ${f.host || "-"}` +
+                    (f.funnelProblems && f.funnelProblems.length ? "; " + f.funnelProblems.join("; ") : ""));
+                }'
+            else
+              echo "No summary was written; see the log."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-shots
+          path: synthetic-shots
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Alert Slack
+        if: failure() && env.IBO_ALERT_WEBHOOK_URL != ''
+        run: |
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          TEXT=$(node -e '
+            let lines = [];
+            try {
+              const s = require("./" + process.env.SUMMARY_FILE);
+              lines = s.flows.map((f) => `${f.flow}: test ${f.status}, clean-up ${(f.cleanup && (f.cleanup.status || f.cleanup.error)) || "unknown"}`);
+            } catch { lines = ["no summary"]; }
+            console.log(JSON.stringify({ text: ":rotating_light: Daily synthetic booking failed\n" + lines.join("\n") + "\n" + process.argv[1] }));
+          ' "$RUN_URL")
+          curl -sS -X POST -H 'Content-Type: application/json' --data "$TEXT" "$IBO_ALERT_WEBHOOK_URL" > /dev/null

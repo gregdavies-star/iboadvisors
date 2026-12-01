@@ -25,6 +25,19 @@
                ibo_meeting_* attribution is posted to the "Meeting booked
                (attribution)" form, fire-and-forget (sendMeetingAttribution).
 
+   Cell phone (Dec 2026): while /api/availability reports requirePhone
+   (the IBO_REQUIRE_PHONE switch), a booking needs a cell number. When the
+   Learn More form already supplied a valid one (`phone` URL param, 10-15
+   digits) nothing more is asked. Otherwise Confirm opens the details block
+   with a required "Cell phone" field: alone, titled "One last step", when
+   name and email are known; under them otherwise. /api/book enforces the
+   same rule (400 missing_phone) and stores the number as the contact's
+   Mobile Phone Number. The partner page is not affected.
+
+   Funnel events (sendEvent -> /api/book-event -> the dashboard):
+   confirm_clicked, phone_step_shown, phone_submitted, booking_failed; the
+   server adds booked. One random `sid` per page view ties them together.
+
    URL params: firstName, lastName, email (prefill); phone (the Learn More
    modal's cell number; answers a phone question); ebitda (the band
    submitted to HubSpot as what_is_your_approximate_annual_ebitda_profit,
@@ -117,6 +130,7 @@
 
   var AVAILABILITY_URL = '/api/availability';
   var BOOK_URL = '/api/book';
+  var EVENT_URL = '/api/book-event';
   var MAX_MONTH_OFFSET = 6;
 
   // Every option of the HubSpot EBITDA property, which /api/availability and
@@ -701,12 +715,69 @@
   // The Learn More modal's cell number: answers the phone question.
   var URL_PHONE = (function () { var p = str(param('phone'), 30); return validPhone(p) ? p : ''; })();
 
+  // A cell number /api/book accepts: 10-15 digits.
+  function validCell(value) {
+    return validPhone(value) && value.replace(/\D/g, '').length >= 10;
+  }
+  // The Learn More form's number, when it is a usable cell number: then the
+  // cell-phone step is skipped.
+  var PHONE_FROM_FORM = validCell(URL_PHONE);
+
   var details = {
     firstName: str(param('firstName'), 100),
     lastName: str(param('lastName'), 100),
     email: str(param('email'), 254),
+    phone: PHONE_FROM_FORM ? URL_PHONE : '',
     answers: {}
   };
+
+  // Cell-phone gate: on when /api/availability says requirePhone, or after
+  // /api/book answered missing_phone.
+  var phoneGate = false;
+  var forcedPhone = false;
+  function gateOn() { return phoneGate || forcedPhone; }
+  // The cell field is part of the details block while the gate is on, unless
+  // the Learn More form already gave a valid number.
+  function phoneFieldShown() { return gateOn() && !PHONE_FROM_FORM; }
+  function phoneMissing() { return gateOn() && !validCell(details.phone); }
+
+  /* ---- Funnel events (see the header) ----
+     Fire-and-forget: never awaited, never shown, never throws. */
+  var SID = (function () {
+    try {
+      var a = new Uint8Array(12);
+      window.crypto.getRandomValues(a);
+      return Array.prototype.map.call(a, function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
+    } catch (e) {
+      return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    }
+  })();
+  function sendEvent(name, extra) {
+    try {
+      var body = {
+        sid: SID,
+        event: name,
+        occurredAt: Date.now(),
+        src: SRC,
+        gateOn: gateOn(),
+        phoneFromForm: PHONE_FROM_FORM
+      };
+      var band = currentBand();
+      if (band) body.band = band;
+      if (picker && (picker.calendar === 'michael' || picker.calendar === 'team')) body.calendar = picker.calendar;
+      if (picker && picker.slot) body.slotStart = picker.slot.start;
+      if (EMAIL_RE.test(details.email)) body.email = details.email;
+      if (details.firstName) body.firstName = details.firstName;
+      if (details.lastName) body.lastName = details.lastName;
+      if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) body[k] = extra[k];
+      fetch(EVENT_URL, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).catch(function () {});
+    } catch (e) {}
+  }
 
   // The band /api/availability found on the HubSpot contact for this email
   // (bandSource 'contact'). It counts as known only for that email.
@@ -801,6 +872,8 @@
     (questions || []).forEach(function (q) {
       if (!q.required || seen[q.name]) return;
       if (q.name === EBITDA_QUESTION && ebitdaAnsweredByBand(q)) return;
+      // The cell number (from the form or the cell field) answers it server-side.
+      if (isPhoneQuestion(q) && (validCell(details.phone) || phoneFieldShown())) return;
       seen[q.name] = true;
       list.push(q);
     });
@@ -818,7 +891,7 @@
     return neededQuestions().filter(function (q) { return !str(details.answers[q.name] || '', 500); });
   }
 
-  function needsDetails() { return !detailsComplete() || unansweredQuestions().length > 0; }
+  function needsDetails() { return !detailsComplete() || unansweredQuestions().length > 0 || phoneMissing(); }
 
   /* ------------------------------------------------------------------
      Inline "Your details" block, under the chosen time. Shown at Confirm
@@ -829,16 +902,25 @@
   var detailsNotice = $('book-details-notice');
   var detailsSlot = $('book-details-slot');
   var questionsBox = $('book-questions');
-  var F = { first: $('book-first'), last: $('book-last'), email: $('book-email') };
+  var F = { first: $('book-first'), last: $('book-last'), email: $('book-email'), phone: $('book-phone') };
+  var identityBox = $('book-identity');
+  var phoneWrap = $('book-phone-wrap');
+  var detailsTitle = $('book-details-title');
+  // Whether the name and email fields are on show. Only the cell number is
+  // missing -> they stay hidden and the block reads "One last step".
+  var identityShown = true;
 
   function detailsOpen() { return !detailsForm.hidden; }
 
   // Keep what the visitor has typed before the inputs are rebuilt.
   function readDetailsInputs() {
     if (!detailsOpen()) return;
-    details.firstName = str(F.first.value, 100);
-    details.lastName = str(F.last.value, 100);
-    details.email = str(F.email.value, 254);
+    if (identityShown) {
+      details.firstName = str(F.first.value, 100);
+      details.lastName = str(F.last.value, 100);
+      details.email = str(F.email.value, 254);
+    }
+    if (phoneFieldShown()) details.phone = str(F.phone.value, 30);
     for (var name in questionInputs) {
       if (Object.prototype.hasOwnProperty.call(questionInputs, name)) {
         details.answers[name] = str(questionInputs[name].value, 500);
@@ -900,10 +982,15 @@
     });
   }
 
-  // Opens the block with name, email and the required questions that are
-  // still unanswered (a question answered inside the block stays shown).
-  function openDetails(notice) {
+  // Opens the block with name, email, the cell number (gate on) and the
+  // required questions that are still unanswered (a question answered inside
+  // the block stays shown). Name and email are left out when they are known
+  // and showIdentity is false (only the cell number, or a question, is
+  // missing), unless they are already on show.
+  function openDetails(notice, showIdentity) {
+    var wasOpen = detailsOpen();
     readDetailsInputs();
+    identityShown = !!showIdentity || !detailsComplete() || (wasOpen && identityShown);
     var keep = {};
     asked.forEach(function (q) { keep[q.name] = true; });
     asked = neededQuestions().filter(function (q) {
@@ -912,7 +999,13 @@
     F.first.value = details.firstName;
     F.last.value = details.lastName;
     F.email.value = details.email;
-    [F.first, F.last, F.email].forEach(function (input) { fieldError(input, ''); });
+    F.phone.value = details.phone;
+    [F.first, F.last, F.email, F.phone].forEach(function (input) { fieldError(input, ''); });
+    identityBox.hidden = !identityShown;
+    var showPhone = phoneFieldShown();
+    phoneWrap.hidden = !showPhone;
+    F.phone.required = showPhone;
+    detailsTitle.textContent = identityShown ? 'Your details' : 'One last step';
     renderQuestions();
     detailsError.hidden = true;
     if (notice) { detailsNotice.textContent = notice; detailsNotice.hidden = false; }
@@ -920,14 +1013,16 @@
     detailsForm.hidden = false;
     renderWho();
     updateConfirm();
-    // Focus the first field that needs something, else first name.
+    if (showPhone && !wasOpen) sendEvent('phone_step_shown');
+    // Focus the first field that needs something, else the first field shown.
     var target = !details.firstName ? F.first : !details.lastName ? F.last : !EMAIL_RE.test(details.email) ? F.email : null;
+    if (!target && showPhone && !validCell(details.phone)) target = F.phone;
     if (!target) {
       for (var i = 0; i < asked.length && !target; i++) {
         if (!str(details.answers[asked[i].name] || '', 500)) target = questionInputs[asked[i].name];
       }
     }
-    target = target || F.first;
+    target = target || (identityShown ? F.first : showPhone ? F.phone : F.first);
     try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) {} }
     try { detailsForm.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
   }
@@ -938,12 +1033,19 @@
       fieldError(input, message || '');
       if (message) errors.push(input);
     }
-    var first = str(F.first.value, 100);
-    var last = str(F.last.value, 100);
-    var email = str(F.email.value, 254);
-    check(F.first, first ? '' : 'Enter your first name.');
-    check(F.last, last ? '' : 'Enter your last name.');
-    check(F.email, !email ? 'Enter your email address.' : !EMAIL_RE.test(email) ? 'That email address doesn’t look right.' : '');
+    var first = identityShown ? str(F.first.value, 100) : details.firstName;
+    var last = identityShown ? str(F.last.value, 100) : details.lastName;
+    var email = identityShown ? str(F.email.value, 254) : details.email;
+    if (identityShown) {
+      check(F.first, first ? '' : 'Enter your first name.');
+      check(F.last, last ? '' : 'Enter your last name.');
+      check(F.email, !email ? 'Enter your email address.' : !EMAIL_RE.test(email) ? 'That email address doesn’t look right.' : '');
+    }
+    var phoneShown = !phoneWrap.hidden;
+    var phone = phoneShown ? str(F.phone.value, 30) : details.phone;
+    if (phoneShown) {
+      check(F.phone, !phone ? 'Enter your cell phone number.' : !validCell(phone) ? 'That number doesn’t look right. Include the area code.' : '');
+    }
 
     var answers = {};
     asked.forEach(function (q) {
@@ -966,6 +1068,10 @@
     details.firstName = first;
     details.lastName = last;
     details.email = email;
+    if (phoneShown) {
+      details.phone = phone;
+      sendEvent('phone_submitted');
+    }
     for (var k in answers) if (Object.prototype.hasOwnProperty.call(answers, k)) details.answers[k] = answers[k];
     return true;
   }
@@ -1179,6 +1285,7 @@
         if (req !== picker.req) return; // a newer request (zone, month or band change) won
         picker.loading = false;
         picker.calendar = data.calendar === 'michael' ? 'michael' : 'team';
+        phoneGate = data.requirePhone === true;
         renderCalendarCopy();
         // A band found on the contact means the EBITDA question is not asked.
         if (data.bandSource === 'contact' && knownBand(str(data.band, 40)) && email) {
@@ -1427,11 +1534,12 @@
   function renderWho() {
     $('book-who-name').textContent = (details.firstName + ' ' + details.lastName).trim();
     $('book-who-email').textContent = details.email;
-    $('book-who').hidden = !detailsComplete() || detailsOpen();
+    // Kept on show above "One last step" (only the cell number is asked).
+    $('book-who').hidden = !detailsComplete() || (detailsOpen() && identityShown);
   }
 
   $('book-change').addEventListener('click', function () {
-    openDetails();
+    openDetails(null, true);
   });
 
   function showBookError(html) {
@@ -1446,6 +1554,7 @@
   function onConfirm() {
     if (!picker.slot || bookingInFlight || confirmed) return;
     bookError.hidden = true;
+    sendEvent('confirm_clicked', { step: detailsOpen() ? 'details' : 'picker' });
     if (detailsOpen()) {
       if (!validateDetails()) return;
     } else if (needsDetails()) {
@@ -1505,6 +1614,8 @@
       email: details.email
     };
     if (band) body.band = band;
+    if (validCell(details.phone)) body.phone = details.phone;
+    body.sid = SID;
     if (Object.keys(answers).length) body.answers = answers;
 
     fetch(BOOK_URL, {
@@ -1523,7 +1634,8 @@
       }
       var code = r.data && r.data.error;
       track('meeting_book_failed', { src: SRC, reason: code || String(r.status) });
-      if (r.status !== 409 && code !== 'slot_unavailable' && code !== 'missing_answers') {
+      sendEvent('booking_failed', { reason: code || String(r.status) });
+      if (r.status !== 409 && code !== 'slot_unavailable' && code !== 'missing_answers' && code !== 'missing_phone') {
         reportFailure('book_failed', 'Booking rejected: ' + (code || 'no error code'), r.status, r.data && r.data.details);
       }
       if (r.status === 409 || code === 'slot_unavailable') {
@@ -1532,6 +1644,11 @@
       } else if (r.status === 504 || code === 'upstream_timeout') {
         showBookError('We couldn&rsquo;t confirm the booking in time. It may still have gone through: check your inbox for the invitation before trying again, or write to ' + MAIL_LINK + '.');
         updateConfirm();
+      } else if (code === 'missing_phone') {
+        // The switch went on after this page loaded: ask for the number now.
+        forcedPhone = true;
+        updateConfirm();
+        openDetails('Add your cell number to confirm ' + slotLabel(slot.start) + '.');
       } else if (code === 'missing_answers') {
         var missing = Array.isArray(r.data.missing) ? r.data.missing.map(function (n) { return str(n, 100); }).filter(Boolean) : [];
         missing.forEach(function (n) {
@@ -1546,6 +1663,7 @@
     }).catch(function () {
       bookingInFlight = false;
       track('meeting_book_failed', { src: SRC, reason: 'network' });
+      sendEvent('booking_failed', { reason: 'network' });
       reportFailure('book_failed', 'Booking request did not complete (network)', 0);
       showBookError(FAILED_HTML);
       updateConfirm();
