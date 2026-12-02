@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 process.env.IBO_HUBSPOT_SERVICE_KEY = 'test-token';
 // These tests build slots relative to the current time; the dated blackout has its own file (test-blackout.mjs).
 process.env.IBO_BLACKOUT = 'none';
+process.env.PARTNER_SESSION_SECRET = 'test-secret-test-secret';
 
 const sched = await import('../api/_scheduler.js');
 const book = await import('../api/book.js');
@@ -392,7 +393,7 @@ await test('partner-book still rejects a coarse band', () => {
   assert.ok(r.errors.some((e) => e.includes('ebitdaBand')));
 });
 
-// ---- partner endpoints unchanged ----
+// ---- partner endpoints (first meetings; the rep comes from the session cookie) ----
 const partnerBody = (extra = {}) => ({
   startTime: base, timezone: 'America/Chicago',
   client: { firstName: 'Jane', lastName: 'Doe', email: 'jane@example.com', ...(extra.client || {}) },
@@ -400,8 +401,12 @@ const partnerBody = (extra = {}) => ({
   ebitdaBand: '$3M - $5M',
   ...(extra.top || {}),
 });
+const { sessionCookie } = await import('../api/_partner.js');
+const partnerCookie = sessionCookie('pat@example.com', true).split(';')[0];
+const partnerReq = (body) => fakeReq(body, { cookie: partnerCookie });
 function partnerFetch() {
   useFetch([
+    [isContactSearch, () => jsonResponse(200, { results: [] })],
     [isAvailability, () => jsonResponse(200, availabilityBody([base, base + 15 * MIN]))],
     [isBookPost, () => jsonResponse(200, { postResponse: { organizer: { email: 'michael@iboadvisors.com' } } })],
   ]);
@@ -409,10 +414,10 @@ function partnerFetch() {
 await test('partner-book refuses a :15 start with 409, like /api/book', async () => {
   partnerFetch();
   const res = fakeRes();
-  await partnerBook.default(fakeReq(partnerBody({ top: { startTime: base + 15 * MIN } })), res);
+  await partnerBook.default(partnerReq(partnerBody({ top: { startTime: base + 15 * MIN } })), res);
   assert.equal(res.statusCode, 409, res.raw);
   assert.equal(res.json.error, 'slot_unavailable');
-  assert.ok(!calls.some((c) => c.method === 'POST'));
+  assert.ok(!calls.some((c) => c.method === 'POST' && isBookPost(c.url, c)));
 });
 await test('partner-availability drops :15/:45 slots', async () => {
   useFetch([[isAvailability, () => jsonResponse(200, availabilityBody([base, base + 15 * MIN, base + 30 * MIN, base + 45 * MIN, base + 60 * MIN]))]]);
@@ -425,26 +430,26 @@ await test('partner-availability drops :15/:45 slots', async () => {
 await test('partner-book books a :00 start on the partner link without client phone or industry', async () => {
   partnerFetch();
   const res = fakeRes();
-  await partnerBook.default(fakeReq(partnerBody()), res);
+  await partnerBook.default(partnerReq(partnerBody()), res);
   assert.equal(res.statusCode, 200, res.raw);
-  const post = calls.find((c) => c.method === 'POST');
+  const post = calls.find((c) => isBookPost(c.url, c));
   assert.equal(post.body.slug, 'michael-chasen/ibo-discussion');
   assert.deepEqual(post.body.guestEmails, ['pat@example.com']);
   assert.deepEqual(post.body.formFields, [{ name: EBITDA_PROPERTY, value: '$3M - $5M' }]);
-  assert.ok(calls[0].url.includes(encodeURIComponent('michael-chasen/ibo-discussion')));
+  assert.ok(calls.find((c) => isAvailability(c.url)).url.includes(encodeURIComponent('michael-chasen/ibo-discussion')));
   // empty strings and null count as absent too
   partnerFetch();
   const res2 = fakeRes();
-  await partnerBook.default(fakeReq(partnerBody({ client: { phone: '' }, top: { industry: null } })), res2);
+  await partnerBook.default(partnerReq(partnerBody({ client: { phone: '' }, top: { industry: null } })), res2);
   assert.equal(res2.statusCode, 200, res2.raw);
-  assert.deepEqual(calls.find((c) => c.method === 'POST').body.formFields, [{ name: EBITDA_PROPERTY, value: '$3M - $5M' }]);
+  assert.deepEqual(calls.find((c) => isBookPost(c.url, c)).body.formFields, [{ name: EBITDA_PROPERTY, value: '$3M - $5M' }]);
 });
 await test('partner-book still sends phone and industry when given, and validates them', async () => {
   partnerFetch();
   const res = fakeRes();
-  await partnerBook.default(fakeReq(partnerBody({ client: { phone: '555-123-4567' }, top: { industry: 'Manufacturing' } })), res);
+  await partnerBook.default(partnerReq(partnerBody({ client: { phone: '555-123-4567' }, top: { industry: 'Manufacturing' } })), res);
   assert.equal(res.statusCode, 200, res.raw);
-  assert.deepEqual(calls.find((c) => c.method === 'POST').body.formFields, [
+  assert.deepEqual(calls.find((c) => isBookPost(c.url, c)).body.formFields, [
     { name: 'mobilephone', value: '555-123-4567' },
     { name: 'what_is_your_companys_industry', value: 'Manufacturing' },
     { name: EBITDA_PROPERTY, value: '$3M - $5M' },
@@ -453,6 +458,13 @@ await test('partner-book still sends phone and industry when given, and validate
   assert.ok(partnerBook.validate(partnerBody({ top: { industry: 'Mining' } }), now).errors.some((e) => e.includes('industry')));
   assert.ok(partnerBook.validate(partnerBody({ top: { ebitdaBand: undefined } }), now).errors.some((e) => e.includes('ebitdaBand')));
   assert.ok(Array.isArray(partnerBook.INDUSTRIES) && partnerBook.INDUSTRIES.includes('Manufacturing'));
+});
+await test('partner-book refuses a booking without a session', async () => {
+  partnerFetch();
+  const res = fakeRes();
+  await partnerBook.default(fakeReq(partnerBody()), res);
+  assert.equal(res.statusCode, 401, res.raw);
+  assert.ok(!calls.some((c) => isBookPost(c.url, c)));
 });
 await test('availability handler: band routing, half-hour slots, questions, degraded questions', async () => {
   useFetch([

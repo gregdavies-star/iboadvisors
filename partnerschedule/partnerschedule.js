@@ -1,45 +1,46 @@
 /* ==========================================================================
-   IBO Advisors - /partnerschedule (referral partners book for a client)
+   IBO Advisors - /partnerschedule (referral partner reps book with Michael)
 
-   Michael emails this link to advisors, bankers and CPAs. The PARTNER fills
-   it in for their client, so every line of copy talks to the partner about
-   "your client". Three states:
+   Michael emails this link to buy-side and sell-side firms. Their reps use it
+   for a first meeting with a new client and, once that has happened, for
+   follow-ups. Every line of copy talks to the rep. States:
 
-     1. Form. The prospective client (name, email, optional cell, revenue,
-        EBITDA) and the partner (name, email, optional cell). Greg made
-        mobile phone and industry optional on Michael's "IBO Discussion"
-        scheduling page (4 Nov 2026); its only required booking question is
-        now the EBITDA band. Industry is not asked here; the client's cell
-        is asked but optional, and when given it goes to the referral form
-        as phone and mobilephone and to /api/partner-book as client.phone
-        (omitted everywhere when blank). On Next the lead
-        goes to HubSpot through the Forms API (window.iboTracking.submitForm,
-        which adds the IBO Form * attribution fields and retries without
-        enrichment on a 400). A failed submission keeps the partner on the
-        form with an error: the lead is never dropped silently. The client is
-        the contact; the partner is stored on it as Referring Partner * and
-        is NOT submitted as a contact of their own.
-     2. Pick a time. Our own picker over /api/partner-availability (Michael's
-        "IBO Discussion" page, 30 minutes), in a time zone the partner can
-        change: a month calendar (open days clickable, the rest greyed; the
-        arrows page HubSpot's monthOffset 0..6) beside the start times for
-        the selected day. Confirm -> POST /api/partner-book, which books the
-        client as the booker and the partner as a guest; HubSpot sends both
-        the invitation and the reminders.
-     3. Confirmation, modelled on /book: date block, Michael's portrait, the
-        steps (booked, accept the invitation with calendar fallbacks, an
-        optional note to Michael). Saved in sessionStorage so a reload shows
-        it again.
+     email    The rep's work email -> POST /api/partner-session {start}.
+              'new' (never referred anyone): the rep's details, no code.
+              'code_sent' (has clients): the 6-digit code step, because the
+              next screen shows their clients. A live session skips both.
+     code     The code -> {verify}; a 30-day cookie on this device.
+     rep      First visit only: first and last name, cell (required) ->
+              {register}, which creates the rep's HubSpot contact.
+     form     "Who is the meeting for?" Left: a new client's form (name,
+              email, optional cell, revenue, EBITDA) for a first meeting.
+              Right: the rep's own clients as chips (follow-ups). A client
+              whose first meeting is still ahead is a greyed chip. At
+              <=860px the two are tabs at the top, so neither choice sits
+              below the fold. On Next the client is checked
+              ({check_client}: not someone else's, not already booked), then
+              goes to HubSpot through the Forms API ("IBO Partner Referral
+              Form (via API)", window.iboTracking.submitForm) with the rep on
+              it as Referring Partner *. A failed submission keeps the rep on
+              the form with an error: the lead is never dropped silently.
+     pick     Our own picker over /api/partner-availability (kind=first: the
+              "IBO Discussion" link; kind=followup: the follow-up page titled
+              "Follow-up re: Independent Buyout (IBO) Meeting"). Under it,
+              "Who's on the call": the client and the rep (tick boxes on a
+              follow-up, at least one), plus extra attendees (invited only).
+              Confirm -> POST /api/partner-book.
+     confirmed  Modelled on /book: date block, every attendee, Michael's
+              portrait, the steps (booked, accept the invitation, an optional
+              note to Michael). Saved in sessionStorage so a reload shows it.
 
-   Standing rules that shape this page (CLAUDE.md): Michael is Managing
-   Partner, never Founder; the call is 30 minutes; the confirmation never
-   asks where the call will be taken or for a rescheduling commitment, and
-   the optional note goes to Michael and the CRM, never to the client.
+   Standing rules (CLAUDE.md): Michael is Managing Partner, never Founder;
+   the call is 30 minutes; the confirmation never asks where the call will be
+   taken or for a rescheduling commitment, and the optional note goes to
+   Michael and the CRM, never to the client.
 
    EBITDA control: a text input with a listbox of $3M, $4M ... $50M and
-   "Over $50M". Whatever the partner types is parsed by parseMoney() (shared
-   with revenue) and snapped, live, to the nearest $1M option. Under $3M
-   blocks Next. See the "Money" section below for the exact rules.
+   "Over $50M", parsed by parseMoney() and snapped to the nearest $1M.
+   Under $3M blocks Next. See the "Money" section below.
 
    No Google Ads conversions here; GA4 events only (partner_*), each with src.
    ========================================================================== */
@@ -65,14 +66,21 @@
     email: 'michael@iboadvisors.com'
   };
   // The calendar invitation's title, as it appears in the inbox (verified on
-  // the first test booking, 3 Nov 2026: hs_meeting_title on the record).
+  // the first test booking, 3 Nov 2026: hs_meeting_title on the record). The
+  // follow-up page's meeting name is set on that scheduling page; the server
+  // returns the title it booked under, these are the fallbacks.
   var MEETING_TITLE = 'Independent Buyout Discussion (IBO) with Michael Chasen';
+  var FOLLOWUP_TITLE = 'Follow-up re: Independent Buyout (IBO) Meeting';
+  var MAX_GUESTS = 8;
   var MINUTES = 30;
 
   var AVAILABILITY_URL = '/api/partner-availability';
   var BOOK_URL = '/api/partner-book';
+  var SESSION_URL = '/api/partner-session';
+  // v2: { v: 2, ... }. Older shapes (before the rep sign-in) are discarded.
   var BOOKING_KEY = 'ibo_partner_booking';
-  var LEAD_KEY = 'ibo_partner_lead';
+  var PICK_KEY = 'ibo_partner_pick';
+  var STORE_VERSION = 2;
   var MAX_MONTH_OFFSET = 6;
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   var BELOW_MIN_MESSAGE = 'The Independent Buyout works from about $3M in annual EBITDA. Enter $3M or more.';
@@ -110,10 +118,15 @@
 
   function $(id) { return document.getElementById(id); }
 
-  var stateForm = $('ps-state-form');
-  var statePick = $('ps-state-pick');
-  var stateConfirmed = $('ps-state-confirmed');
-  if (!stateForm || !statePick || !stateConfirmed) return;
+  var STATES = {
+    email: $('ps-state-email'),
+    code: $('ps-state-code'),
+    rep: $('ps-state-rep'),
+    form: $('ps-state-form'),
+    pick: $('ps-state-pick'),
+    confirmed: $('ps-state-confirmed')
+  };
+  for (var sk in STATES) if (!STATES[sk]) return;
 
   /* ------------------------------------------------------------------
      Small helpers
@@ -179,9 +192,20 @@
   }
 
   function showState(which) {
-    stateForm.hidden = which !== 'form';
-    statePick.hidden = which !== 'pick';
-    stateConfirmed.hidden = which !== 'confirmed';
+    for (var k in STATES) STATES[k].hidden = k !== which;
+  }
+
+  function versioned(v) { return v && v.v === STORE_VERSION ? v : null; }
+
+  // JSON over fetch -> { status, ok, data } (never throws on HTTP errors).
+  function api(url, method, body) {
+    var init = { method: method || 'GET', headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' };
+    if (body) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
+    return fetch(url, init).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        return { status: res.status, ok: res.ok, data: data || {} };
+      });
+    });
   }
 
   function focusHeading(id) {
@@ -292,10 +316,7 @@
     clientEmail: $('ps-client-email'),
     clientCell: $('ps-client-cell'),
     revenue: $('ps-client-revenue'),
-    ebitda: $('ps-client-ebitda'),
-    partnerName: $('ps-partner-name'),
-    partnerEmail: $('ps-partner-email'),
-    partnerCell: $('ps-partner-cell')
+    ebitda: $('ps-client-ebitda')
   };
   var revenueHint = $('ps-client-revenue-hint');
   var ebitdaHint = $('ps-client-ebitda-hint');
@@ -578,16 +599,9 @@
       : e.status === 'invalid' ? 'Enter EBITDA as an amount, e.g. 7.4M or 7,400,000.'
       : e.status === 'below' ? BELOW_MIN_MESSAGE : '');
 
-    var partnerName = str(F.partnerName.value, 200);
-    check(F.partnerName, partnerName ? '' : 'Enter your name.');
-
-    var partnerEmail = str(F.partnerEmail.value, 254);
-    check(F.partnerEmail, !partnerEmail ? 'Enter your email address.'
-      : !EMAIL_RE.test(partnerEmail) ? 'That email address doesn\u2019t look right.'
-      : partnerEmail.toLowerCase() === clientEmail.toLowerCase() ? 'Use your own email here. The invitation goes to your client and to you separately.' : '');
-
-    var partnerCell = str(F.partnerCell.value, 30);
-    check(F.partnerCell, partnerCell && !validPhone(partnerCell) ? 'Enter a full cell number, or leave this blank.' : '');
+    if (!errors.length && rep && clientEmail.toLowerCase() === rep.email) {
+      check(F.clientEmail, 'That\u2019s your own email. Enter your client\u2019s.');
+    }
 
     if (errors.length) return { errors: errors };
     return {
@@ -606,7 +620,7 @@
           ebitdaIndex: e.index,
           ebitdaBand: ebitdaBand(e.millions)
         },
-        partner: { name: partnerName, email: partnerEmail, cell: partnerCell }
+        partner: repAsPartner()
       }
     };
   }
@@ -620,9 +634,268 @@
   }
 
   /* ------------------------------------------------------------------
-     Form submit -> Forms API -> state 2
+     The rep: email -> code (returning) or details (first visit)
      ------------------------------------------------------------------ */
-  var NOT_LIVE_MESSAGE = 'This form isn\u2019t live yet. Email your client\u2019s details to Michael at ' + HOST.email + ' and he\u2019ll set up the call.';
+  var rep = null;            // { firstName, lastName, email, cell }
+  var opportunities = [];    // from /api/partner-session
+  var challenge = null;      // { email, token } while the code step is open
+  var pendingEmail = '';
+
+  function repName() { return rep ? (rep.firstName + ' ' + rep.lastName).trim() : ''; }
+  function repAsPartner() {
+    return { name: repName() || (rep && rep.email) || '', email: rep ? rep.email : '', cell: rep ? rep.cell : '' };
+  }
+
+  function setFieldError(id, msg) {
+    var input = $(id);
+    if (input) fieldError(input, msg);
+  }
+  function setAlert(id, msg) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  function busy(btn, on, label) {
+    if (!btn) return;
+    if (on) { btn.setAttribute('data-label', btn.textContent); btn.textContent = label || 'One moment…'; btn.disabled = true; }
+    else { btn.textContent = btn.getAttribute('data-label') || btn.textContent; btn.disabled = false; }
+  }
+  function networkMessage(r) {
+    if (r && r.status === 429) return 'Too many attempts. Wait a few minutes and try again.';
+    if (r && r.data && r.data.error === 'not_configured') return 'This page isn’t live yet. Email Michael at ' + HOST.email + ' and he’ll set up the call.';
+    return 'Something went wrong. Try again, or email Michael at ' + HOST.email + '.';
+  }
+
+  function showEmail(prefill) {
+    challenge = null;
+    if (prefill) $('ps-rep-email').value = prefill;
+    setAlert('ps-email-error', '');
+    showState('email');
+    focusHeading('ps-email-title');
+  }
+
+  $('ps-email-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    setAlert('ps-email-error', '');
+    var email = str($('ps-rep-email').value, 254).toLowerCase();
+    if (!EMAIL_RE.test(email)) { setFieldError('ps-rep-email', 'Enter your work email address.'); $('ps-rep-email').focus(); return; }
+    setFieldError('ps-rep-email', '');
+    startWith(email, $('ps-email-submit'));
+  });
+
+  function startWith(email, btn) {
+    pendingEmail = email;
+    busy(btn, true, 'Checking…');
+    return api(SESSION_URL, 'POST', { action: 'start', email: email }).then(function (r) {
+      busy(btn, false);
+      var st = r.data.status;
+      if (r.ok && st === 'signed_in') { signedIn(r.data, true); return; }
+      if (r.ok && st === 'new') { showRepForm(email); return; }
+      if (r.ok && st === 'code_sent') { showCode(email, r.data.challenge); return; }
+      var msg = r.data.error === 'email_failed' ? 'We couldn’t email your code. Try again in a minute, or email Michael at ' + HOST.email + '.' : networkMessage(r);
+      if (STATES.code.hidden) setAlert('ps-email-error', msg); else setFieldError('ps-code', msg);
+    }).catch(function () {
+      busy(btn, false);
+      setAlert('ps-email-error', networkMessage(null));
+    });
+  }
+
+  function showCode(email, token) {
+    challenge = { email: email, token: token };
+    $('ps-code-email').textContent = email;
+    $('ps-code').value = '';
+    setFieldError('ps-code', '');
+    showState('code');
+    focusHeading('ps-code-title');
+    try { $('ps-code').focus(); } catch (e) {}
+    track('partner_code_sent', {});
+  }
+
+  $('ps-code-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!challenge) { showEmail(pendingEmail); return; }
+    var code = String($('ps-code').value || '').replace(/\D/g, '');
+    if (code.length !== 6) { setFieldError('ps-code', 'Enter the 6 digits from the email.'); return; }
+    setFieldError('ps-code', '');
+    var btn = $('ps-code-submit');
+    busy(btn, true, 'Checking…');
+    api(SESSION_URL, 'POST', { action: 'verify', email: challenge.email, challenge: challenge.token, code: code }).then(function (r) {
+      busy(btn, false);
+      if (r.ok && r.data.status === 'signed_in') { track('partner_code_verified', {}); signedIn(r.data, true); return; }
+      var err = r.data.error;
+      setFieldError('ps-code', err === 'wrong_code' ? 'That code isn’t right. Check the latest email and try again.'
+        : err === 'code_expired' ? 'That code has expired. Send a new one below.'
+        : err === 'too_many_tries' ? 'Too many tries. Send a new code below.' : networkMessage(r));
+    }).catch(function () { busy(btn, false); setFieldError('ps-code', networkMessage(null)); });
+  });
+  $('ps-code').addEventListener('input', function () {
+    var digits = this.value.replace(/\D/g, '');
+    if (digits.length === 6 && this.value.length >= 6) $('ps-code-form').requestSubmit ? $('ps-code-form').requestSubmit() : null;
+  });
+  $('ps-code-resend').addEventListener('click', function () {
+    if (challenge) startWith(challenge.email, null).then(function () { setFieldError('ps-code', ''); });
+  });
+  $('ps-code-back').addEventListener('click', function () { showEmail(''); });
+
+  function showRepForm(email) {
+    pendingEmail = email;
+    $('ps-rep-email-shown').textContent = email;
+    setAlert('ps-rep-error', '');
+    showState('rep');
+    focusHeading('ps-rep-title');
+  }
+  $('ps-rep-back').addEventListener('click', function () { showEmail(''); });
+
+  $('ps-rep-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    setAlert('ps-rep-error', '');
+    var first = str($('ps-rep-first').value, 100);
+    var last = str($('ps-rep-last').value, 100);
+    var cell = str($('ps-rep-cell').value, 30);
+    setFieldError('ps-rep-first', first ? '' : 'Enter your first name.');
+    setFieldError('ps-rep-last', last ? '' : 'Enter your last name.');
+    setFieldError('ps-rep-cell', !cell ? 'Enter your cell number.' : !validPhone(cell) ? 'Enter a full cell number, with the area code.' : '');
+    if (!first || !last || !validPhone(cell)) {
+      var bad = !first ? 'ps-rep-first' : !last ? 'ps-rep-last' : 'ps-rep-cell';
+      $(bad).focus();
+      return;
+    }
+    var btn = $('ps-rep-submit');
+    busy(btn, true, 'Saving…');
+    api(SESSION_URL, 'POST', { action: 'register', email: pendingEmail, firstName: first, lastName: last, cell: cell }).then(function (r) {
+      busy(btn, false);
+      if (r.ok && r.data.status === 'signed_in') { track('partner_rep_registered', {}); signedIn(r.data, true); return; }
+      if (r.data.error === 'needs_code') { startWith(pendingEmail, null); return; }
+      setAlert('ps-rep-error', networkMessage(r));
+    }).catch(function () { busy(btn, false); setAlert('ps-rep-error', networkMessage(null)); });
+  });
+
+  $('ps-signout').addEventListener('click', function () {
+    api(SESSION_URL, 'POST', { action: 'signout' }).catch(function () {});
+    rep = null;
+    opportunities = [];
+    storageRemove(PICK_KEY);
+    showEmail('');
+  });
+
+  function signedIn(data, moveFocus) {
+    rep = data.rep || { firstName: '', lastName: '', email: pendingEmail, cell: '' };
+    rep.email = String(rep.email || pendingEmail).toLowerCase();
+    opportunities = Array.isArray(data.opportunities) ? data.opportunities : [];
+    showChoose(moveFocus);
+  }
+
+  /* ------------------------------------------------------------------
+     Choose: new client (left) or an existing client (right / tabs)
+     ------------------------------------------------------------------ */
+  var chooseEl = $('ps-choose');
+  var tabs = $('ps-tabs');
+  var tabExisting = $('ps-tab-existing');
+  var tabNew = $('ps-tab-new');
+  var panelExisting = $('ps-panel-existing');
+  var panelNew = $('ps-panel-new');
+
+  function shortDate(ms) {
+    try { return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(ms)); } catch (e) { return ''; }
+  }
+
+  function selectTab(which, focus) {
+    var existing = which === 'existing';
+    tabExisting.setAttribute('aria-selected', existing ? 'true' : 'false');
+    tabNew.setAttribute('aria-selected', existing ? 'false' : 'true');
+    tabExisting.tabIndex = existing ? 0 : -1;
+    tabNew.tabIndex = existing ? -1 : 0;
+    panelExisting.classList.toggle('is-tab-hidden', !existing);
+    panelNew.classList.toggle('is-tab-hidden', existing);
+    if (focus) (existing ? tabExisting : tabNew).focus();
+  }
+  tabExisting.addEventListener('click', function () { selectTab('existing'); });
+  tabNew.addEventListener('click', function () { selectTab('new'); });
+  tabs.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      selectTab(tabExisting.getAttribute('aria-selected') === 'true' ? 'new' : 'existing', true);
+    }
+  });
+
+  function chip(o) {
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ps-chip';
+    b.setAttribute('data-id', o.id);
+    var top = document.createElement('span');
+    top.className = 'ps-chip__top';
+    var name = document.createElement('span');
+    name.className = 'ps-chip__name';
+    name.textContent = o.name || o.email || 'Client';
+    var go = document.createElement('span');
+    go.className = 'ps-chip__go';
+    top.appendChild(name);
+    top.appendChild(go);
+    b.appendChild(top);
+    function line(text, strongText) {
+      if (!text && !strongText) return;
+      var l = document.createElement('span');
+      l.className = 'ps-chip__line';
+      if (strongText) { var st = document.createElement('strong'); st.textContent = strongText; l.appendChild(st); }
+      if (text) l.appendChild(document.createTextNode((strongText ? ' ' : '') + text));
+      b.appendChild(l);
+    }
+    line([o.company, o.ebitda].filter(Boolean).join(' · '));
+    if (o.status === 'active') {
+      go.textContent = 'Book follow-up →';
+      line((o.meetingsHeld === 1 ? '1 meeting' : o.meetingsHeld + ' meetings') + (o.lastMeeting ? ', last ' + shortDate(o.lastMeeting) : ''));
+      if (o.nextMeeting) line(shortDate(o.nextMeeting), 'Next:');
+      b.setAttribute('aria-label', (o.name || 'Client') + '. Book a follow-up.');
+      b.addEventListener('click', function () { startFollowup(o); });
+    } else {
+      go.textContent = 'Booked';
+      line(o.nextMeeting ? shortDate(o.nextMeeting) + '. Follow-ups open after it.' : 'Follow-ups open after the first meeting.', 'First meeting:');
+      b.setAttribute('aria-disabled', 'true');
+      b.addEventListener('click', function (e) { e.preventDefault(); });
+    }
+    li.appendChild(b);
+    return li;
+  }
+
+  function showChoose(moveFocus) {
+    var first = rep && rep.firstName ? rep.firstName : '';
+    $('ps-hello').textContent = first ? 'Hi ' + first : 'For referral partners';
+    $('ps-signed-email').textContent = rep ? rep.email : '';
+    var list = $('ps-chips');
+    list.innerHTML = '';
+    opportunities.forEach(function (o) { list.appendChild(chip(o)); });
+    var any = opportunities.length > 0;
+    panelExisting.hidden = !any;
+    tabs.hidden = !any;
+    chooseEl.classList.toggle('has-existing', any);
+    chooseEl.classList.toggle('has-tabs', any);
+    $('ps-tab-count').textContent = String(opportunities.length);
+    $('ps-form-title').textContent = any ? 'Who is the meeting for?' : 'Tell us about your client';
+    // Phones: start on the clients the rep already has.
+    if (any) selectTab(opportunities.some(function (o) { return o.status === 'active'; }) ? 'existing' : 'new');
+    else { panelNew.classList.remove('is-tab-hidden'); }
+    hideFormError();
+    showState('form');
+    if (moveFocus) focusHeading('ps-form-title');
+    track('partner_choose_view', { existing: opportunities.length });
+  }
+
+  function flagChip(id) {
+    var el = document.querySelector('.ps-chip[data-id="' + id + '"]');
+    if (!el) return;
+    selectTab('existing');
+    el.classList.add('is-flagged');
+    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    setTimeout(function () { el.classList.remove('is-flagged'); }, 4000);
+  }
+
+  /* ------------------------------------------------------------------
+     New client: check -> Forms API -> pick
+     ------------------------------------------------------------------ */
+  var NOT_LIVE_MESSAGE = 'This form isn’t live yet. Email your client’s details to Michael at ' + HOST.email + ' and he’ll set up the call.';
   var canSubmit = !!HUBSPOT_FORM_GUID && !!tracking && typeof tracking.submitForm === 'function';
   if (!canSubmit && notLive) notLive.hidden = false;
 
@@ -647,8 +920,6 @@
     return fields;
   }
 
-  var currentLead = null;
-
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     hideFormError();
@@ -658,38 +929,53 @@
       try { result.errors[0].focus(); } catch (err) {}
       return;
     }
-    if (!canSubmit) {
-      showFormError(NOT_LIVE_MESSAGE);
-      return;
-    }
+    if (!canSubmit) { showFormError(NOT_LIVE_MESSAGE); return; }
 
     var lead = result.lead;
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending\u2026';
-    var sending;
-    try {
-      sending = tracking.submitForm(HUBSPOT_PORTAL_ID, HUBSPOT_FORM_GUID, formFields(lead));
-    } catch (err) {
-      sending = Promise.reject(err);
-    }
-    sending.then(function () {
+    busy(submitBtn, true, 'Checking…');
+    api(SESSION_URL, 'POST', { action: 'check_client', email: lead.client.email }).then(function (r) {
+      if (r.status === 401) { busy(submitBtn, false); showEmail(rep ? rep.email : ''); return null; }
+      if (!r.ok) throw new Error('check ' + r.status);
+      var res = r.data.result;
+      if (res === 'same_as_rep') {
+        fieldError(F.clientEmail, 'That’s your own email. Enter your client’s.');
+        throw { shown: true };
+      }
+      if (res === 'existing_opportunity') {
+        var opp = r.data.opportunity || {};
+        showFormError(opp.status === 'active'
+          ? 'This client has already met with Michael. Choose them under “Your clients” to book a follow-up.'
+          : 'This client already has a first meeting booked' + (opp.nextMeeting ? ' for ' + shortDate(opp.nextMeeting) : '') + '. Follow-ups open after it.');
+        flagChip(opp.id);
+        throw { shown: true };
+      }
+      if (res === 'contact_michael') {
+        showFormError('This client is already in touch with IBO Advisors. Email Michael at ' + HOST.email + ' and he’ll set up the call.');
+        throw { shown: true };
+      }
+      submitBtn.textContent = 'Sending…';
+      return tracking.submitForm(HUBSPOT_PORTAL_ID, HUBSPOT_FORM_GUID, formFields(lead)).then(function () { return true; });
+    }).then(function (sent) {
+      busy(submitBtn, false);
+      if (!sent) return;
       track('partner_form_submit', { ebitda_band: lead.client.ebitdaBand });
-      lead.submittedAt = Date.now();
-      storageSet(LEAD_KEY, lead);
-      startPicker(lead, true);
-    }).catch(function () {
-      showFormError('Something went wrong sending your client\u2019s details. Please try again, or email Michael at ' + HOST.email + '.');
-    }).then(function () {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Next';
+      startPicker({ v: STORE_VERSION, kind: 'first', lead: lead, rep: rep }, true);
+    }).catch(function (err) {
+      busy(submitBtn, false);
+      if (err && err.shown) return;
+      showFormError('Something went wrong sending your client’s details. Please try again, or email Michael at ' + HOST.email + '.');
     });
   });
 
-  // Refill the form from a saved lead (reload during state 2, or "Edit details").
+  function startFollowup(o) {
+    track('partner_followup_start', { meetings_held: o.meetingsHeld || 0 });
+    startPicker({ v: STORE_VERSION, kind: 'followup', opportunity: o, rep: rep }, true);
+  }
+
+  // Refill the form from a saved lead ("Back" from the picker).
   function fillForm(lead) {
     try {
       var c = lead.client;
-      var p = lead.partner;
       F.clientName.value = c.name || '';
       F.clientEmail.value = c.email || '';
       F.clientCell.value = c.phone || '';
@@ -698,17 +984,149 @@
         applyEbitda({ status: 'ok', index: c.ebitdaIndex, millions: c.ebitdaMillions, exact: c.ebitdaExact, typed: c.ebitdaTyped || null });
         commitEbitdaText();
       }
-      F.partnerName.value = p.name || '';
-      F.partnerEmail.value = p.email || '';
-      F.partnerCell.value = p.cell || '';
       updateRevenueHint();
     } catch (e) {}
   }
 
-  function validLead(lead) {
-    return !!(lead && lead.client && lead.partner && EMAIL_RE.test(lead.client.email || '') &&
-      EMAIL_RE.test(lead.partner.email || '') && lead.client.firstName && lead.client.lastName &&
-      lead.client.ebitdaBand && lead.partner.name);
+  function validPick(ctx) {
+    if (!versioned(ctx) || !ctx.rep || !EMAIL_RE.test(ctx.rep.email || '')) return false;
+    if (ctx.kind === 'first') {
+      var l = ctx.lead;
+      return !!(l && l.client && EMAIL_RE.test(l.client.email || '') && l.client.firstName && l.client.lastName && l.client.ebitdaBand);
+    }
+    return ctx.kind === 'followup' && !!(ctx.opportunity && ctx.opportunity.id);
+  }
+
+  /* ------------------------------------------------------------------
+     Who's on the call (under the picker)
+     ------------------------------------------------------------------ */
+  var peopleEl = $('ps-people');
+  var guestsEl = $('ps-guests');
+  var addGuestBtn = $('ps-addguest');
+  var who = { client: true, rep: true };
+  var guestSeq = 0;
+
+  function personRow(opts) {
+    var li = document.createElement('li');
+    li.className = 'ps-person';
+    var id = 'ps-person-' + opts.key;
+    if (opts.toggle) {
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = id;
+      cb.checked = !!who[opts.key];
+      cb.addEventListener('change', function () {
+        who[opts.key] = cb.checked;
+        $('ps-people-error').hidden = true;
+        storeWho();
+      });
+      li.appendChild(cb);
+    } else {
+      var fixed = document.createElement('span');
+      fixed.className = 'ps-person__fixed';
+      fixed.setAttribute('aria-hidden', 'true');
+      fixed.textContent = '✓';
+      li.appendChild(fixed);
+    }
+    var label = document.createElement(opts.toggle ? 'label' : 'span');
+    if (opts.toggle) label.setAttribute('for', id);
+    label.className = 'ps-person__who';
+    var n = document.createElement('span');
+    n.className = 'ps-person__name';
+    n.textContent = opts.name;
+    var r = document.createElement('span');
+    r.className = 'ps-person__role';
+    r.textContent = opts.role;
+    label.appendChild(n);
+    label.appendChild(r);
+    if (opts.email) {
+      var em = document.createElement('span');
+      em.className = 'ps-person__email';
+      em.textContent = opts.email;
+      label.appendChild(em);
+    }
+    li.appendChild(label);
+    peopleEl.appendChild(li);
+  }
+
+  function renderPeople(ctx) {
+    peopleEl.innerHTML = '';
+    personRow({ key: 'host', name: HOST.name, role: 'Host', email: HOST.email });
+    var follow = ctx.kind === 'followup';
+    var c = follow ? ctx.opportunity : ctx.lead.client;
+    personRow({ key: 'client', name: c.name || (c.firstName + ' ' + (c.lastName || '')).trim(), role: 'Client', email: c.email, toggle: follow });
+    personRow({ key: 'rep', name: (repName() || 'You') + ' (you)', role: 'Referring partner', email: rep ? rep.email : '', toggle: follow });
+    $('ps-people-error').hidden = true;
+  }
+
+  function guestRow(g) {
+    var n = ++guestSeq;
+    var row = document.createElement('div');
+    row.className = 'ps-guest';
+    row.innerHTML =
+      '<div class="ibo-field ps-guest__name"><label class="sr-only" for="ps-g-name-' + n + '">Attendee name</label>' +
+      '<input class="ibo-field__input" type="text" id="ps-g-name-' + n + '" maxlength="200" autocomplete="off" placeholder="Name" /></div>' +
+      '<div class="ibo-field ps-guest__email"><label class="sr-only" for="ps-g-email-' + n + '">Attendee email</label>' +
+      '<input class="ibo-field__input" type="email" id="ps-g-email-' + n + '" maxlength="254" autocomplete="off" placeholder="Email" aria-describedby="ps-g-email-' + n + '-error" />' +
+      '<p class="ibo-field__error ps-field-error" id="ps-g-email-' + n + '-error" hidden></p></div>' +
+      '<button type="button" class="ps-guest__remove" aria-label="Remove this attendee">&times;</button>';
+    var nameIn = row.querySelector('#ps-g-name-' + n);
+    var emailIn = row.querySelector('#ps-g-email-' + n);
+    if (g) { nameIn.value = g.name || ''; emailIn.value = g.email || ''; }
+    nameIn.addEventListener('input', storeWho);
+    emailIn.addEventListener('input', function () { fieldError(emailIn, ''); storeWho(); });
+    row.querySelector('.ps-guest__remove').addEventListener('click', function () {
+      row.parentNode.removeChild(row);
+      updateAddGuest();
+      storeWho();
+      addGuestBtn.focus();
+    });
+    guestsEl.appendChild(row);
+    updateAddGuest();
+    return nameIn;
+  }
+
+  function updateAddGuest() {
+    var full = guestsEl.querySelectorAll('.ps-guest').length >= MAX_GUESTS;
+    addGuestBtn.hidden = full;
+    $('ps-guests-note').textContent = full ? 'That’s the most one invitation can carry from here. Email Michael to add more.'
+      : 'Colleagues, the client’s CFO or advisors: they get the invitation too.';
+  }
+  addGuestBtn.addEventListener('click', function () {
+    var input = guestRow(null);
+    try { input.focus(); } catch (e) {}
+  });
+
+  // -> { ok, guests: [{name,email}], firstBad }
+  function readGuests() {
+    var out = [];
+    var firstBad = null;
+    var seen = {};
+    var rows = guestsEl.querySelectorAll('.ps-guest');
+    for (var i = 0; i < rows.length; i++) {
+      var nameIn = rows[i].querySelector('.ps-guest__name input');
+      var emailIn = rows[i].querySelector('.ps-guest__email input');
+      var name = str(nameIn.value, 200);
+      var email = str(emailIn.value, 254).toLowerCase();
+      if (!name && !email) continue;
+      if (!EMAIL_RE.test(email)) {
+        fieldError(emailIn, 'Enter this attendee’s email address.');
+        if (!firstBad) firstBad = emailIn;
+        continue;
+      }
+      fieldError(emailIn, '');
+      if (seen[email]) continue;
+      seen[email] = true;
+      out.push({ name: name, email: email });
+    }
+    return { ok: !firstBad, guests: out, firstBad: firstBad };
+  }
+
+  function storeWho() {
+    if (!currentPick) return;
+    currentPick.who = { client: who.client, rep: who.rep };
+    currentPick.guests = readGuests().guests;
+    storageSet(PICK_KEY, currentPick);
   }
 
   /* ------------------------------------------------------------------
@@ -839,8 +1257,12 @@
     return '<a href="mailto:' + HOST.email + '">' + HOST.email + '</a>';
   }
 
+  var currentPick = null; // { v, kind: 'first'|'followup', lead | opportunity, rep, who?, guests? }
+
   function clientFirst() {
-    return currentLead && currentLead.client && currentLead.client.firstName ? currentLead.client.firstName : 'your client';
+    if (!currentPick) return 'your client';
+    var c = currentPick.kind === 'followup' ? currentPick.opportunity : currentPick.lead.client;
+    return (c && (c.firstName || c.name)) || 'your client';
   }
 
   function escapeHtml(s) {
@@ -976,7 +1398,8 @@
     renderCalendar(true);
     calNote.textContent = '';
     showStatus('loading', 'Loading Michael&rsquo;s calendar&hellip;');
-    var url = AVAILABILITY_URL + '?timezone=' + encodeURIComponent(picker.tz) + '&monthOffset=' + offset;
+    var url = AVAILABILITY_URL + '?timezone=' + encodeURIComponent(picker.tz) + '&monthOffset=' + offset +
+      '&kind=' + (currentPick && currentPick.kind === 'followup' ? 'followup' : 'first');
     fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' })
       .then(function (res) {
         return res.json().catch(function () { return null; }).then(function (data) {
@@ -1081,26 +1504,52 @@
 
   var schedulerViewed = false;
 
-  function startPicker(lead, moveFocus) {
-    currentLead = lead;
-    setText('[data-client="first"]', lead.client.firstName);
+  function startPicker(ctx, moveFocus) {
+    currentPick = ctx;
+    if (ctx.rep && !rep) rep = ctx.rep;
+    storageSet(PICK_KEY, ctx);
+    var follow = ctx.kind === 'followup';
+    var first = clientFirst();
+    setText('[data-client="first"]', first);
+    $('ps-pick-eyebrow').textContent = follow ? 'Follow-up meeting' : 'First meeting';
+    var title = $('ps-pick-title');
+    title.textContent = '';
+    title.appendChild(document.createTextNode(follow ? 'Book a follow-up with Michael about ' : 'Pick a time on Michael\u2019s calendar for '));
+    var span = document.createElement('span');
+    span.setAttribute('data-client', 'first');
+    span.textContent = first;
+    title.appendChild(span);
+
+    who = { client: true, rep: true };
+    if (ctx.who) { who.client = ctx.who.client !== false; who.rep = ctx.who.rep !== false; }
+    renderPeople(ctx);
+    guestsEl.innerHTML = '';
+    (ctx.guests || []).slice(0, MAX_GUESTS).forEach(function (g) { guestRow(g); });
+    updateAddGuest();
+
     bookError.hidden = true;
     if (!tzSelect.options.length) buildTzSelect();
     showState('pick');
     if (moveFocus) focusHeading('ps-pick-title');
     if (!schedulerViewed) {
       schedulerViewed = true;
-      track('partner_scheduler_view', {});
+      track('partner_scheduler_view', { kind: ctx.kind });
     }
     picker.monthOffset = 0;
     picker.autoAdvanced = false;
+    picker.loaded = {};
+    picker.slot = null;
+    picker.dayKey = null;
     loadAvailability();
   }
 
   $('ps-back').addEventListener('click', function () {
-    if (currentLead) fillForm(currentLead);
-    showState('form');
-    focusHeading('ps-form-title');
+    if (currentPick && currentPick.kind === 'first' && currentPick.lead) fillForm(currentPick.lead);
+    var wasFollowup = currentPick && currentPick.kind === 'followup';
+    currentPick = null;
+    storageRemove(PICK_KEY);
+    showChoose(true);
+    if (wasFollowup) selectTab('existing'); else if (opportunities.length) selectTab('new');
   });
 
   function showBookError(html) {
@@ -1109,22 +1558,35 @@
   }
 
   confirmBtn.addEventListener('click', function () {
-    if (!picker.slot || !currentLead || booking) return;
+    if (!picker.slot || !currentPick || booking) return;
+    var ctx = currentPick;
+    var follow = ctx.kind === 'followup';
+    if (follow && !who.client && !who.rep) {
+      var pe = $('ps-people-error');
+      pe.textContent = 'Include your client, yourself, or both.';
+      pe.hidden = false;
+      try { $('ps-person-client').focus(); } catch (e) {}
+      return;
+    }
+    var g = readGuests();
+    if (!g.ok) { try { g.firstBad.focus(); } catch (e) {} return; }
     var slot = picker.slot;
-    var lead = currentLead;
     booking = true;
     bookError.hidden = true;
     confirmBtn.disabled = true;
     confirmBtn.textContent = 'Booking\u2026';
 
-    var body = {
-      startTime: slot.start,
-      timezone: picker.tz,
-      client: { firstName: lead.client.firstName, lastName: lead.client.lastName, email: lead.client.email },
-      partner: { name: lead.partner.name, email: lead.partner.email, cell: lead.partner.cell || '' },
-      ebitdaBand: lead.client.ebitdaBand
-    };
-    if (lead.client.phone) body.client.phone = lead.client.phone; // optional; omitted when blank
+    var body;
+    if (follow) {
+      body = { kind: 'followup', startTime: slot.start, timezone: picker.tz, opportunityId: ctx.opportunity.id,
+        includeClient: !!who.client, includeRep: !!who.rep, guests: g.guests };
+    } else {
+      var c = ctx.lead.client;
+      body = { kind: 'first', startTime: slot.start, timezone: picker.tz,
+        client: { firstName: c.firstName, lastName: c.lastName, email: c.email }, ebitdaBand: c.ebitdaBand,
+        ebitdaExact: isNum(c.ebitdaExact) ? c.ebitdaExact : undefined, guests: g.guests };
+      if (c.phone) body.client.phone = c.phone; // optional; omitted when blank
+    }
 
     fetch(BOOK_URL, {
       method: 'POST',
@@ -1137,12 +1599,26 @@
     }).then(function (r) {
       booking = false;
       if (r.ok && r.data && r.data.ok) {
-        onBooked(slot, r.data, lead);
+        onBooked(slot, r.data, ctx);
         return;
       }
       var code = r.data && r.data.error;
-      track('partner_meeting_book_failed', { reason: code || String(r.status) });
-      if (r.status === 409 || code === 'slot_unavailable') {
+      track('partner_meeting_book_failed', { reason: code || String(r.status), kind: ctx.kind });
+      if (r.status === 401) {
+        showBookError('Your session has ended. <button type="button" class="ps-linkbtn" id="ps-reauth">Enter your email again</button>; your client\u2019s details are kept.');
+        var re = $('ps-reauth');
+        if (re) re.addEventListener('click', function () { showEmail(rep ? rep.email : ''); });
+        updateConfirm();
+      } else if (code === 'existing_opportunity') {
+        showBookError('This client already has a meeting with Michael. Go back and choose them under \u201cYour clients\u201d, or write to Michael at ' + emailLink() + '.');
+        updateConfirm();
+      } else if (code === 'not_eligible' || code === 'not_found') {
+        showBookError('This client can\u2019t be booked for a follow-up from here right now. Write to Michael at ' + emailLink() + ' and he\u2019ll set it up.');
+        updateConfirm();
+      } else if (code === 'not_configured') {
+        showBookError('Booking ' + (ctx.kind === 'followup' ? 'follow-ups' : 'calls') + ' from this page isn\u2019t set up yet. Write to Michael at ' + emailLink() + ' and he\u2019ll set it up.');
+        updateConfirm();
+      } else if (r.status === 409 || code === 'slot_unavailable') {
         showBookError('That time was just taken. Here are Michael&rsquo;s latest open times; pick another.');
         loadAvailability();
       } else if (r.status === 504 || code === 'upstream_timeout') {
@@ -1154,28 +1630,36 @@
       }
     }).catch(function () {
       booking = false;
-      track('partner_meeting_book_failed', { reason: 'network' });
+      track('partner_meeting_book_failed', { reason: 'network', kind: ctx.kind });
       showBookError('We couldn&rsquo;t reach the scheduler. Check your connection and try again, or write to Michael at ' + emailLink() + '.');
       updateConfirm();
     });
   });
 
-  function onBooked(slot, data, lead) {
+  function onBooked(slot, data, ctx) {
     var start = isNum(data.start) ? data.start : slot.start;
     var end = isNum(data.end) && data.end > start ? data.end : start + MINUTES * 60000;
+    var follow = ctx.kind === 'followup';
+    var c = follow ? ctx.opportunity : ctx.lead.client;
     var record = {
+      v: STORE_VERSION,
+      kind: ctx.kind,
       start: start,
       end: end,
       minutes: Math.round((end - start) / 60000) || MINUTES,
       tz: picker.tz,
-      client: { firstName: lead.client.firstName, email: lead.client.email },
-      partner: { name: lead.partner.name, email: lead.partner.email },
+      meetingTitle: str(data.meetingTitle, 200) || (follow ? FOLLOWUP_TITLE : MEETING_TITLE),
+      attendees: Array.isArray(data.attendees) ? data.attendees.slice(0, 20) : [],
+      client: { firstName: c.firstName || c.name || '', email: c.email || '' },
+      clientIncluded: !follow || !!who.client,
+      partner: { name: repName(), email: rep ? rep.email : '' },
       bookedAt: Date.now()
     };
     var leadDays = Math.max(0, Math.round((start - Date.now()) / 86400000));
-    track('partner_meeting_booked', { lead_days: leadDays, ebitda_band: lead.client.ebitdaBand });
+    track('partner_meeting_booked', { lead_days: leadDays, kind: ctx.kind, guests: Math.max(0, record.attendees.length - 3), ebitda_band: follow ? '' : ctx.lead.client.ebitdaBand });
     storageSet(BOOKING_KEY, record);
-    storageRemove(LEAD_KEY);
+    storageRemove(PICK_KEY);
+    currentPick = null;
     renderConfirmation(record, true);
   }
 
@@ -1190,7 +1674,8 @@
   }
   function isoNoMs(ms) { return new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z'); }
 
-  function eventTitle() { return 'Call with ' + HOST.name; }
+  var confirmedTitle = MEETING_TITLE;
+  function eventTitle() { return confirmedTitle || ('Call with ' + HOST.name); }
   function eventDetails() { return 'Zoom link is in the invitation from ' + HOST.email + '.'; }
 
   function googleUrl(b) {
@@ -1298,7 +1783,7 @@
       if (!note) { showError('Write a note first, or skip this step.'); text.focus(); return; }
       var bk = noteBooking;
       var partner = bk.partner || {};
-      var prefix = 'Note from referring partner ' + (partner.name || 'unknown') + ' (' + (partner.email || 'no email') + '): ';
+      var prefix = (bk.kind === 'followup' ? 'Follow-up note' : 'Note') + ' from referring partner ' + (partner.name || 'unknown') + ' (' + (partner.email || 'no email') + '): ';
       submit.disabled = true;
       submit.textContent = 'Sending\u2026';
       var sending;
@@ -1323,13 +1808,49 @@
     });
   }
 
+  var ROLE_LABEL = { host: 'Host', client: 'Client', rep: 'Referring partner (you)', guest: 'Guest' };
+
+  function renderAttending(b) {
+    var list = $('ps-attending');
+    list.innerHTML = '';
+    var people = Array.isArray(b.attendees) && b.attendees.length ? b.attendees
+      : [{ role: 'host', name: HOST.name, email: HOST.email }, { role: 'client', name: b.client && b.client.firstName, email: b.client && b.client.email },
+        { role: 'rep', name: b.partner && b.partner.name, email: b.partner && b.partner.email }];
+    people.forEach(function (p) {
+      if (!p || !p.email) return;
+      var li = document.createElement('li');
+      var role = document.createElement('span');
+      role.className = 'ps-attending__role';
+      role.textContent = ROLE_LABEL[p.role] || 'Guest';
+      var name = document.createElement('span');
+      name.className = 'ps-attending__name';
+      name.textContent = str(p.name, 200) || str(p.email, 254);
+      li.appendChild(role);
+      li.appendChild(name);
+      if (str(p.name, 200)) {
+        var em = document.createElement('span');
+        em.className = 'ps-attending__email';
+        em.textContent = str(p.email, 254);
+        li.appendChild(em);
+      }
+      list.appendChild(li);
+    });
+  }
+
   function renderConfirmation(b, moveFocus) {
     var tz = validTimeZone(b.tz) ? b.tz : detectedTimeZone();
+    var follow = b.kind === 'followup';
     var first = str(b.client && b.client.firstName, 100) || 'Your client';
     setText('[data-client="first"]', first);
-    setText('[data-client="email"]', str(b.client && b.client.email, 254) || 'your client');
-    setText('[data-partner="email"]', str(b.partner && b.partner.email, 254) || 'your email');
-    setText('[data-meeting-title]', MEETING_TITLE);
+    confirmedTitle = str(b.meetingTitle, 200) || (follow ? FOLLOWUP_TITLE : MEETING_TITLE);
+    setText('[data-meeting-title]', confirmedTitle);
+    $('ps-confirmed-eyebrow').textContent = follow ? 'Follow-up confirmed' : 'Your client\u2019s call is confirmed';
+    var heading = $('ps-confirmed-title');
+    heading.textContent = follow
+      ? (b.clientIncluded === false ? 'Your follow-up with Michael about ' + first + ' is booked.' : 'Your follow-up with ' + first + ' and Michael is booked.')
+      : first + ' is booked with Michael Chasen.';
+    $('ps-cover').hidden = follow;
+    renderAttending(b);
 
     try {
       var d = new Date(b.start);
@@ -1346,7 +1867,7 @@
       $('ps-when-time').textContent = time;
       $('ps-when-time').hidden = false;
       $('ps-when-sep').hidden = false;
-      $('ps-when-label').textContent = 'Your client\u2019s call \u00b7 ' + tzName(tz);
+      $('ps-when-label').textContent = (follow ? 'Follow-up' : 'First meeting') + ' \u00b7 ' + tzName(tz);
       var bookedEl = $('ps-booked-when');
       bookedEl.textContent = date + ' at ';
       var t = document.createElement('span');
@@ -1381,35 +1902,55 @@
     return tz.replace(/_/g, ' ');
   }
 
+  // Back to "Who is the meeting for?" with the session kept (the list is
+  // re-read, so the client just booked shows with its new meeting).
   $('ps-another').addEventListener('click', function () {
     storageRemove(BOOKING_KEY);
-    storageRemove(LEAD_KEY);
-    try { window.location.href = window.location.pathname + window.location.search; } catch (e) { window.location.reload(); }
+    storageRemove(PICK_KEY);
+    try { form.reset(); applyEbitda({ status: 'empty', index: -1 }); updateRevenueHint(); } catch (e) {}
+    resume();
   });
 
   /* ------------------------------------------------------------------
      Start
      ------------------------------------------------------------------ */
   function loadBooking() {
-    var b = storageGet(BOOKING_KEY);
-    if (!b) return null;
-    // A tab left open long after the call offers the form again.
+    var b = versioned(storageGet(BOOKING_KEY));
+    if (!b) { storageRemove(BOOKING_KEY); return null; }
+    // A tab left open long after the call offers the start again.
     if (isNum(b.end) && b.end < Date.now() - 12 * 3600000) { storageRemove(BOOKING_KEY); return null; }
     return b;
   }
 
-  var storedBooking = loadBooking();
-  var storedLead = storedBooking ? null : storageGet(LEAD_KEY);
-  if (storedBooking) {
-    renderConfirmation(storedBooking, false);
-  } else if (validLead(storedLead)) {
-    // Reload while picking a time: the lead is already in HubSpot.
-    fillForm(storedLead);
-    startPicker(storedLead, false);
-  } else {
-    storageRemove(LEAD_KEY);
-    showState('form');
+  // A live session (cookie) goes straight to the choice, or back into the
+  // picker after a reload; otherwise the email step.
+  function resume() {
+    var pick = versioned(storageGet(PICK_KEY));
+    showState('email');
+    STATES.email.setAttribute('aria-busy', 'true');
+    return api(SESSION_URL, 'GET').then(function (r) {
+      STATES.email.removeAttribute('aria-busy');
+      if (!(r.ok && r.data.status === 'signed_in')) { storageRemove(PICK_KEY); showEmail(''); return; }
+      rep = r.data.rep;
+      opportunities = Array.isArray(r.data.opportunities) ? r.data.opportunities : [];
+      if (validPick(pick) && pick.rep.email === String(rep.email || '').toLowerCase()) {
+        if (pick.kind === 'first') fillForm(pick.lead);
+        showChoose(false);
+        startPicker(pick, false);
+      } else {
+        storageRemove(PICK_KEY);
+        showChoose(true);
+      }
+    }).catch(function () {
+      STATES.email.removeAttribute('aria-busy');
+      showEmail('');
+    });
   }
+
+  ['ibo_partner_lead'].forEach(storageRemove); // pre-sign-in shape
+  var storedBooking = loadBooking();
+  if (storedBooking) renderConfirmation(storedBooking, false);
+  else resume();
 })();
 
 /* ==========================================================================

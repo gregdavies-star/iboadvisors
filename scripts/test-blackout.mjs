@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 
 process.env.IBO_HUBSPOT_SERVICE_KEY = 'test-token';
+process.env.PARTNER_SESSION_SECRET = 'test-secret-test-secret';
 const errors = [];
 const realError = console.error;
 console.error = (...a) => errors.push(a.join(' '));
@@ -233,24 +234,30 @@ await test('/api/book: the Michael-only route is blacked out too', async () => {
   assert.ok(!calls.some(noBookPost));
 });
 await test('/api/partner-book: a blacked-out start is 409, an open one books with the partner as guest', async () => {
+  // The rep comes from the session cookie (see api/_partner.js).
+  const { sessionCookie } = await import('../api/_partner.js');
+  const cookie = sessionCookie('pat@example.com', true).split(';')[0];
+  const partnerReq = (body) => ({ ...fakeReq(body), headers: { ...fakeReq(body).headers, cookie } });
   useFetch([
+    [isContactSearch, () => jsonResponse(200, { results: [] })],
     [isAvailability, () => jsonResponse(200, availabilityBody([inside, outside]))],
     [isBookPost, () => { throw new Error('must not book'); }],
   ]);
   const res = fakeRes();
-  await partnerBook.default(fakeReq(partnerBody(inside)), res);
+  await partnerBook.default(partnerReq(partnerBody(inside)), res);
   assert.equal(res.statusCode, 409, res.raw);
   assert.equal(res.json.error, 'slot_unavailable');
-  assert.ok(!calls.some((c) => c.method === 'POST'));
+  assert.ok(!calls.some((c) => c.method === 'POST' && isBookPost(c.url, c)));
 
   useFetch([
+    [isContactSearch, () => jsonResponse(200, { results: [] })],
     [isAvailability, () => jsonResponse(200, availabilityBody([inside, outside]))],
     [isBookPost, () => jsonResponse(200, { postResponse: { organizer: { email: 'michael@iboadvisors.com' } } })],
   ]);
   const ok = fakeRes();
-  await partnerBook.default(fakeReq(partnerBody(outside)), ok);
+  await partnerBook.default(partnerReq(partnerBody(outside)), ok);
   assert.equal(ok.statusCode, 200, ok.raw);
-  const post = calls.find((c) => c.method === 'POST');
+  const post = calls.find((c) => isBookPost(c.url, c));
   assert.equal(post.body.slug, 'michael-chasen/ibo-discussion');
   assert.deepEqual(post.body.guestEmails, ['pat@example.com']);
   assert.equal(post.body.startTime, outside);
