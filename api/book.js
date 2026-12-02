@@ -74,7 +74,7 @@
      - Logs carry status codes, the link key and timing flags only: no names,
        emails, phone numbers, answers or token.
 
-   Environment: IBO_HUBSPOT_SERVICE_KEY (HubSpot private app token with
+   Environment: IBO_HUBSPOT_SERVICE_KEY (HubSpot service key with
    scheduler.meetings.meeting-link.read; crm.objects.contacts.read optional).
    Every response is JSON with Cache-Control: no-store.
    ========================================================================== */

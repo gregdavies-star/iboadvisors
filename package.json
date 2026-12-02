@@ -21,6 +21,8 @@
     "test:blackout": "node scripts/test-blackout.mjs",
     "test:errors": "node scripts/test-error-reporting.mjs",
     "test:phone": "node scripts/test-phone-gate.mjs",
-    "test:book-ui": "node scripts/test-book-ui.mjs"
+    "test:book-ui": "node scripts/test-book-ui.mjs",
+    "test:partner": "node scripts/test-partner.mjs",
+    "test:partner-ui": "node scripts/test-partner-ui.mjs"
   }
 }
