@@ -1,5 +1,5 @@
 {
-  "inspectedAt": "2026-11-30T23:54:58.391Z",
+  "inspectedAt": "2026-12-02T08:27:31.878Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
@@ -41,7 +41,7 @@
       "url": "https://www.iboadvisors.com/business-valuation-calculator",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-11-13T18:19:49Z",
+      "lastCrawlTime": "2026-12-01T09:46:32Z",
       "googleCanonical": "https://www.iboadvisors.com/business-valuation-calculator",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
