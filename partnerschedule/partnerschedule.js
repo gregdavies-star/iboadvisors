@@ -1583,7 +1583,8 @@
     } else {
       var c = ctx.lead.client;
       body = { kind: 'first', startTime: slot.start, timezone: picker.tz,
-        client: { firstName: c.firstName, lastName: c.lastName, email: c.email }, ebitdaBand: c.ebitdaBand, guests: g.guests };
+        client: { firstName: c.firstName, lastName: c.lastName, email: c.email }, ebitdaBand: c.ebitdaBand,
+        ebitdaExact: isNum(c.ebitdaExact) ? c.ebitdaExact : undefined, guests: g.guests };
       if (c.phone) body.client.phone = c.phone; // optional; omitted when blank
     }
 

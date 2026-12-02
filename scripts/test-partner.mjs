@@ -313,6 +313,22 @@ await test('first meeting: refused for a client who already has a meeting; extra
   assert.equal(r3.statusCode, 400);
 });
 
+await test('first meeting: the rep is written onto the client when the referral form did not land, never over a value', async () => {
+  const bare = { id: '40', properties: { email: 'bare@client.com', firstname: 'B', lastname: 'C' } };
+  const done = { id: '41', properties: { email: 'done@client.com', firstname: 'D', lastname: 'C', referring_partner_email: 'rep@firm.com', referring_partner: 'Typed By Form' } };
+  const first = (email) => ({ kind: 'first', startTime: base, timezone: 'America/New_York', client: { firstName: 'B', lastName: 'C', email }, ebitdaBand: '$5M - $10M', ebitdaExact: 7000000 });
+  portal({ contacts: [REP, bare, done] });
+  const r1 = res(); await book.default(req('POST', first('bare@client.com'), { cookie: cookieFor('rep@firm.com') }), r1);
+  assert.equal(r1.statusCode, 200, r1.raw);
+  const patch = calls.find((c) => c.method === 'PATCH' && c.url.endsWith('/contacts/40'));
+  assert.deepEqual(patch.body.properties, { referring_partner_email: 'rep@firm.com', referring_partner: 'Riley Rep', referring_partner_cell: '555-222-3333', exact_annual_ebitda: '7000000' });
+  portal({ contacts: [REP, bare, done] });
+  const r2 = res(); await book.default(req('POST', first('done@client.com'), { cookie: cookieFor('rep@firm.com') }), r2);
+  assert.equal(r2.statusCode, 200, r2.raw);
+  const patch2 = calls.find((c) => c.method === 'PATCH');
+  assert.deepEqual(patch2.body.properties, { referring_partner_cell: '555-222-3333', exact_annual_ebitda: '7000000' });
+});
+
 await test('guests: at most 8, each a valid email', () => {
   const many = Array.from({ length: 9 }, (_, i) => ({ email: `g${i}@x.com` }));
   assert.ok(book.validate(followup({ guests: many }), now).errors.some((e) => e.includes('at most')));

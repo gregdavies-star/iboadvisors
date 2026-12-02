@@ -10,9 +10,12 @@
      First meeting (a new opportunity, Michael's "IBO Discussion" link):
        { kind: 'first', startTime, timezone,
          client: { firstName, lastName, email, phone? },
-         ebitdaBand, industry?, guests?: [{ name?, email }] }
+         ebitdaBand, ebitdaExact?, industry?, guests?: [{ name?, email }] }
        The client books (the HubSpot contact the meeting is logged against);
-       the rep and any extra guests are invited as guests.
+       the rep and any extra guests are invited as guests. After booking,
+       referring_partner* (and exact_annual_ebitda) are written to the
+       client's contact where still empty, in case HubSpot dropped the
+       referral form submission (ensureReferral in ./_partner.js).
 
      Follow-up (second or later meeting, LINKS.partnerFollowup, whose meeting
      name is "Follow-up re: Independent Buyout (IBO) Meeting"):
@@ -58,7 +61,7 @@ import {
 } from './_scheduler.js';
 import {
   isConfigured, readSession, findContactByEmail, meetingsFor, opportunityStatus, ownOpportunity, repView,
-  findBookedMeeting, associateMeeting, CLIENT_PROPS, REP_PROPS,
+  findBookedMeeting, associateMeeting, ensureReferral, CLIENT_PROPS, REP_PROPS,
 } from './_partner.js';
 import { sendAlert } from './_alert.js';
 
@@ -155,11 +158,16 @@ export function validate(body, now = Date.now()) {
   const industry = present(body.industry) ? body.industry : '';
   if (industry && !INDUSTRIES.includes(industry)) errors.push('industry must be one of the scheduling page options, or empty');
   if (!EBITDA_BANDS.includes(body.ebitdaBand)) errors.push('ebitdaBand must be one of the scheduling page options');
+  let ebitdaExact = null;
+  if (present(body.ebitdaExact)) {
+    ebitdaExact = Number(body.ebitdaExact);
+    if (!Number.isSafeInteger(ebitdaExact) || ebitdaExact <= 0) errors.push('ebitdaExact must be a whole number of dollars, or empty');
+  }
   if (errors.length) return { errors };
   return {
     errors: [],
     value: {
-      kind, startTime, timezone, guests, industry, ebitdaBand: body.ebitdaBand,
+      kind, startTime, timezone, guests, industry, ebitdaBand: body.ebitdaBand, ebitdaExact,
       client: { firstName, lastName, email: clientEmail, phone: clientPhone },
     },
   };
@@ -356,7 +364,23 @@ export default async function handler(req, res) {
   const start = hubspot.start ?? slot.start;
   const end = hubspot.end && hubspot.end > start ? hubspot.end : start + DURATION_MS;
 
-  // 3. Rep-booked follow-up: put the meeting on the client's record too.
+  // 3. First meeting: the client must carry the rep (see ensureReferral).
+  if (value.kind === 'first') {
+    try {
+      const result = await ensureReferral(token, {
+        contactId: hubspot.contact && hubspot.contact.contactId,
+        clientEmail: value.client.email,
+        rep: { ...rep, email: repEmail },
+        exactEbitda: value.ebitdaExact,
+      });
+      if (result !== 'already') console.info('[partner-book] referral properties', { result });
+    } catch (err) {
+      console.warn('[partner-book] could not write the referral properties', { status: err && err.upstreamStatus });
+      sendAlert({ title: 'Partner referral not recorded on the client', fields: { start: new Date(start).toISOString(), fix: 'Set Referring Partner Email on the client contact in HubSpot.' } }).catch(() => {});
+    }
+  }
+
+  // 4. Rep-booked follow-up: put the meeting on the client's record too.
   if (value.kind === 'followup' && !value.includeClient && clientContactId) {
     try {
       const meetingId = await findBookedMeeting(token, repEmail, start);

@@ -392,6 +392,32 @@ export async function upsertRep(token, rep) {
   return { id: String((saved && saved.id) || (existing && existing.id)), created: !existing, missingProperty };
 }
 
+// After a first-meeting booking: make sure the client carries the rep in
+// referring_partner* (normally written by the "IBO Partner Referral Form (via
+// API)" a moment earlier). The form submission can be dropped or held by
+// HubSpot; without these properties the client would never show among the
+// rep's opportunities. Only fills properties that are empty, so a value the
+// form (or a person) wrote is never overwritten.
+// -> 'filled' | 'already' | 'no_contact'
+export async function ensureReferral(token, { contactId, clientEmail, rep, exactEbitda }) {
+  let contact = null;
+  if (contactId && /^\d{1,20}$/.test(String(contactId))) {
+    try { contact = await getContact(token, contactId, CLIENT_PROPS); } catch (err) { if (err.upstreamStatus !== 404) throw err; }
+  }
+  if (!contact) contact = await findContactByEmail(token, clientEmail, CLIENT_PROPS);
+  if (!contact) return 'no_contact';
+  const p = contact.properties || {};
+  const props = {};
+  const fill = (key, value) => { if (value && !String(p[key] || '').trim()) props[key] = String(value); };
+  fill('referring_partner_email', rep.email);
+  fill('referring_partner', `${rep.firstName || ''} ${rep.lastName || ''}`.trim());
+  fill('referring_partner_cell', rep.cell);
+  fill('exact_annual_ebitda', exactEbitda);
+  if (!Object.keys(props).length) return 'already';
+  await hs(token, 'PATCH', `/crm/v3/objects/contacts/${encodeURIComponent(contact.id)}`, { properties: props });
+  return 'filled';
+}
+
 // Link a meeting to another contact (a rep-booked follow-up without the
 // client on it still belongs on the client's timeline).
 export async function associateMeeting(token, meetingId, contactId) {
