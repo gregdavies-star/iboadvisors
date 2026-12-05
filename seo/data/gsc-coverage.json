@@ -1,11 +1,11 @@
 {
-  "inspectedAt": "2026-12-04T19:36:06.040Z",
+  "inspectedAt": "2026-12-05T19:05:08.655Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-11-20T11:07:06Z",
+      "lastCrawlTime": "2026-12-04T22:01:11Z",
       "googleCanonical": "https://www.iboadvisors.com/",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
@@ -86,7 +86,7 @@
       "url": "https://www.iboadvisors.com/blog/private-equity-management-fees-portfolio-company",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-11-05T21:25:16Z",
+      "lastCrawlTime": "2026-12-04T18:15:49Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/private-equity-management-fees-portfolio-company",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
