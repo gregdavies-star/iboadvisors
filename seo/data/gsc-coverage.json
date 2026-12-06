@@ -1,5 +1,5 @@
 {
-  "inspectedAt": "2026-12-05T19:05:08.655Z",
+  "inspectedAt": "2026-12-06T19:03:14.693Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
@@ -50,7 +50,7 @@
       "url": "https://www.iboadvisors.com/industries/government-contractors",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-11-20T22:05:07Z",
+      "lastCrawlTime": "2026-12-06T02:54:19Z",
       "googleCanonical": "https://www.iboadvisors.com/industries/government-contractors",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
@@ -221,7 +221,7 @@
       "url": "https://www.iboadvisors.com/blog/what-happens-after-private-equity-buys-your-company",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-11-24T14:22:47Z",
+      "lastCrawlTime": "2026-12-05T02:46:34Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/what-happens-after-private-equity-buys-your-company",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
