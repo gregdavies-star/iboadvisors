@@ -897,6 +897,15 @@
      ------------------------------------------------------------------ */
   var NOT_LIVE_MESSAGE = 'This form isn’t live yet. Email your client’s details to Michael at ' + HOST.email + ' and he’ll set up the call.';
   var canSubmit = !!HUBSPOT_FORM_GUID && !!tracking && typeof tracking.submitForm === 'function';
+
+  /* Context for a submission about the CLIENT, made from the rep's browser.
+     Never the hubspotutk cookie: HubSpot ties a submission carrying it to the
+     contact that cookie already belongs to, so a rep's second client
+     overwrote the first one's name and email on the same record (Kearny
+     Steel, 19 Nov to 2 Dec 2026). Page only. */
+  function clientContext() {
+    return { pageUri: window.location.href, pageName: document.title };
+  }
   if (!canSubmit && notLive) notLive.hidden = false;
 
   function formFields(lead) {
@@ -954,7 +963,7 @@
         throw { shown: true };
       }
       submitBtn.textContent = 'Sending…';
-      return tracking.submitForm(HUBSPOT_PORTAL_ID, HUBSPOT_FORM_GUID, formFields(lead)).then(function () { return true; });
+      return tracking.submitForm(HUBSPOT_PORTAL_ID, HUBSPOT_FORM_GUID, formFields(lead), { context: clientContext() }).then(function () { return true; });
     }).then(function (sent) {
       busy(submitBtn, false);
       if (!sent) return;
@@ -1792,7 +1801,7 @@
           { name: 'email', value: bk.client.email },
           { name: 'pre_call_note', value: prefix + note },
           { name: 'pre_call_note_host', value: HOST.email }
-        ]);
+        ], { context: clientContext() });
       } catch (err) {
         sending = Promise.reject(err);
       }

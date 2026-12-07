@@ -57,6 +57,8 @@ const browser = await chromium.launch();
 
 async function scenario(name, opts, fn) {
   const context = await browser.newContext({ timezoneId: 'America/New_York', ...(opts.device || { viewport: { width: 1280, height: 900 } }) });
+  // The rep's browser already has a HubSpot visitor cookie, as a real one would.
+  await context.addInitScript(() => { document.cookie = 'hubspotutk=rep-browser-cookie; path=/'; });
   const page = await context.newPage();
   const state = { session: [], books: [], forms: [], availability: [], signedIn: !!opts.signedIn };
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => {
@@ -141,6 +143,8 @@ await scenario('first-time rep: email, details (cell required), new client, gues
   await page.click('#ps-form-submit');
   await visible(page, '#ps-picker');
   const form = state.forms[0];
+  assert.equal(form.context.hutk, undefined, 'a referral never carries the rep\'s HubSpot cookie');
+  assert.match(form.context.pageUri, /partnerschedule/);
   const f = Object.fromEntries(form.fields.map((x) => [x.name, x.value]));
   assert.equal(f.referring_partner, 'Nora Newrep');
   assert.equal(f.referring_partner_email, 'new.rep@andrapartners.com');
