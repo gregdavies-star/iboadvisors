@@ -65,7 +65,7 @@ async function scenario(name, opts, fn) {
     if (r.request().url().includes('api.hsforms.com')) { state.forms.push(JSON.parse(r.request().postData())); return r.fulfill({ contentType: 'application/json', body: '{"inlineMessage":"ok"}' }); }
     return r.abort();
   });
-  await page.route('**/api/partner-session', (r) => {
+  await page.route('**/api/partner-session', async (r) => {
     const req = r.request();
     if (req.method() === 'GET') {
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify(state.signedIn ? { status: 'signed_in', verified: true, rep: REP, opportunities: opts.opps || OPPS } : { status: 'none' }) });
@@ -73,6 +73,7 @@ async function scenario(name, opts, fn) {
     const body = JSON.parse(req.postData());
     state.session.push(body);
     const reply = (opts.session && opts.session(body, state)) || { status: 'none' };
+    if (opts.slow) await new Promise((done) => setTimeout(done, opts.slow));
     return r.fulfill({ status: reply.httpStatus || 200, contentType: 'application/json', body: JSON.stringify(reply) });
   });
   await page.route('**/api/partner-availability*', (r) => {
@@ -218,6 +219,31 @@ await scenario('returning rep: code step, split screen with chips, greyed upcomi
   assert.equal(await page.isVisible('#ps-cover'), false);
   assert.deepEqual(await page.locator('.ps-attending__role').allTextContents(), ['Host', 'Referring partner (you)', 'Guest']);
   await shot(page, 'desktop-6-confirmed-followup.png', true);
+});
+
+await scenario('sign-in buttons show they are working and ignore a second click', {
+  slow: 700,
+  session: (b) => (b.action === 'start' ? { status: 'code_sent', challenge: 'abc.def' }
+    : b.action === 'verify' ? { status: 'signed_in', verified: true, rep: REP, opportunities: OPPS } : null),
+}, async (page, state) => {
+  await visible(page, '#ps-rep-email');
+  await page.fill('#ps-rep-email', REP.email);
+  await page.click('#ps-email-submit');
+  const email = page.locator('#ps-email-submit');
+  await page.waitForFunction(() => document.getElementById('ps-email-submit').classList.contains('is-busy'));
+  assert.equal(await email.isDisabled(), true);
+  assert.match(await email.textContent(), /Checking/);
+  assert.equal(await email.evaluate((el) => getComputedStyle(el).opacity), '1', 'busy is solid, not faded like disabled');
+  assert.notEqual(await email.evaluate((el) => getComputedStyle(el, '::before').content), 'none', 'spinner shows');
+  await page.press('#ps-rep-email', 'Enter');
+  await visible(page, '#ps-code');
+  await page.fill('#ps-code', '123456');
+  await page.waitForFunction(() => document.getElementById('ps-code-submit').classList.contains('is-busy'));
+  assert.match(await page.textContent('#ps-code-submit'), /Signing in/);
+  await page.press('#ps-code', 'Enter');
+  await visible(page, '#ps-chips .ps-chip');
+  assert.equal(state.session.filter((b) => b.action === 'start').length, 1, 'one start request');
+  assert.equal(state.session.filter((b) => b.action === 'verify').length, 1, 'one verify request');
 });
 
 await scenario('new client who is already one of the rep\'s: pointed at the chip, nothing sent to HubSpot', {

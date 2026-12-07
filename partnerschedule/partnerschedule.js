@@ -656,11 +656,25 @@
     el.textContent = msg || '';
     el.hidden = !msg;
   }
+  /* A button at work: disabled, a spinner and a "Checking…" label, styled
+     solid (.is-busy) rather than faded, so the first click visibly took and a
+     second click (or Enter) does nothing. */
   function busy(btn, on, label) {
     if (!btn) return;
-    if (on) { btn.setAttribute('data-label', btn.textContent); btn.textContent = label || 'One moment…'; btn.disabled = true; }
-    else { btn.textContent = btn.getAttribute('data-label') || btn.textContent; btn.disabled = false; }
+    if (on) {
+      if (!btn.classList.contains('is-busy')) btn.setAttribute('data-label', btn.textContent);
+      btn.textContent = label || 'One moment…';
+      btn.disabled = true;
+      btn.classList.add('is-busy');
+      btn.setAttribute('aria-busy', 'true');
+    } else {
+      btn.textContent = btn.getAttribute('data-label') || btn.textContent;
+      btn.disabled = false;
+      btn.classList.remove('is-busy');
+      btn.removeAttribute('aria-busy');
+    }
   }
+  function isBusy(btn) { return !!(btn && btn.classList.contains('is-busy')); }
   function networkMessage(r) {
     if (r && r.status === 429) return 'Too many attempts. Wait a few minutes and try again.';
     if (r && r.data && r.data.error === 'not_configured') return 'This page isn’t live yet. Email Michael at ' + HOST.email + ' and he’ll set up the call.';
@@ -685,8 +699,9 @@
   });
 
   function startWith(email, btn) {
+    if (isBusy(btn)) return Promise.resolve();
     pendingEmail = email;
-    busy(btn, true, 'Checking…');
+    busy(btn, true, btn && btn.id === 'ps-code-resend' ? 'Sending…' : 'Checking…');
     return api(SESSION_URL, 'POST', { action: 'start', email: email }).then(function (r) {
       busy(btn, false);
       var st = r.data.status;
@@ -719,7 +734,8 @@
     if (code.length !== 6) { setFieldError('ps-code', 'Enter the 6 digits from the email.'); return; }
     setFieldError('ps-code', '');
     var btn = $('ps-code-submit');
-    busy(btn, true, 'Checking…');
+    if (isBusy(btn)) return;
+    busy(btn, true, 'Signing in…');
     api(SESSION_URL, 'POST', { action: 'verify', email: challenge.email, challenge: challenge.token, code: code }).then(function (r) {
       busy(btn, false);
       if (r.ok && r.data.status === 'signed_in') { track('partner_code_verified', {}); signedIn(r.data, true); return; }
@@ -734,7 +750,16 @@
     if (digits.length === 6 && this.value.length >= 6) $('ps-code-form').requestSubmit ? $('ps-code-form').requestSubmit() : null;
   });
   $('ps-code-resend').addEventListener('click', function () {
-    if (challenge) startWith(challenge.email, null).then(function () { setFieldError('ps-code', ''); });
+    var link = $('ps-code-resend');
+    if (!challenge || isBusy(link)) return;
+    startWith(challenge.email, link).then(function () {
+      setFieldError('ps-code', '');
+      if (STATES.code.hidden) return;
+      // Say it worked, then offer the link again.
+      link.textContent = 'new code sent \u2713';
+      link.disabled = true;
+      setTimeout(function () { link.textContent = 'send a new code'; link.disabled = false; }, 5000);
+    });
   });
   $('ps-code-back').addEventListener('click', function () { showEmail(''); });
 
@@ -762,6 +787,7 @@
       return;
     }
     var btn = $('ps-rep-submit');
+    if (isBusy(btn)) return;
     busy(btn, true, 'Saving…');
     api(SESSION_URL, 'POST', { action: 'register', email: pendingEmail, firstName: first, lastName: last, cell: cell }).then(function (r) {
       busy(btn, false);
@@ -931,6 +957,7 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (isBusy(submitBtn)) return;
     hideFormError();
     var result = validateForm();
     if (result.errors.length) {
