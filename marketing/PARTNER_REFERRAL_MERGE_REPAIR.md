@@ -6,7 +6,7 @@ Status: **done 7 Dec 2026** (Greg's go-ahead; G Mason's owner is Gregory Jemal).
 | --- | --- | --- | --- |
 | [601372378838](https://app.hubspot.com/contacts/245308986/record/0-1/601372378838) Paul Cooper | pcooper@eliteroofingusa.net | Elite Roofing (text only, no company record) | 433600793312 (14 Dec follow-up) |
 | [615061447392](https://app.hubspot.com/contacts/245308986/record/0-1/615061447392) Mike Verzaleno | mike.verzaleno@kearnysteel.com | Kearny Steel Container (370497472198) | 426584150723, 431140516567 |
-| [615061447393](https://app.hubspot.com/contacts/245308986/record/0-1/615061447393) Gregory Jemal | gjemal@gmasongroup.com | "GMASongroup" (378153076415, auto-created by HubSpot from the domain; rename to G Mason Group pending, the service key cannot edit companies) | 427120222968, 429730002648 |
+| [615061447393](https://app.hubspot.com/contacts/245308986/record/0-1/615061447393) Gregory Jemal | gjemal@gmasongroup.com | G Mason Group (378153076415, auto-created by HubSpot from the domain as "GMASongroup", renamed 7 Dec) | 427120222968, 429730002648 |
 
 All three: Lead Status In Discussions - Lite, rep skisielius@cookma.com, owner Michael. Additional emails removed from 601372378838. Still open: Paul Cooper's first call is not logged; meeting 427120222968 (G Mason, booked copy) and 426584150723 (Kearny, 25 Nov) still read Scheduled. Done through the HubSpot API with the site's service key.
 
