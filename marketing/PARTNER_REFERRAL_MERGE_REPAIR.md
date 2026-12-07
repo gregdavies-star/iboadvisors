@@ -27,13 +27,13 @@ The code fix (never send the cookie with a client submission) is on branch `clau
 | [427120222968](https://app.hubspot.com/contacts/245308986/record/0-47/427120222968) same title, outcome still Scheduled | Mon 23 Nov, 12:00 pm | 19 Nov, 1:53 pm, three minutes after the G Mason referral | **G Mason Group** (booked) |
 | [429730002648](https://app.hubspot.com/contacts/245308986/record/0-47/429730002648) same title, Completed, Circleback notes | Mon 23 Nov, ~12:00 pm | 23 Nov, logged by hand | **G Mason Group** (the notes name G Mason's owner Greg and his CPA Lee Collins). The held copy of the meeting above. |
 | [431140516567](https://app.hubspot.com/contacts/245308986/record/0-47/431140516567) "IBO / Kearny Steel Container", Cook M&A's Zoom (Adam Gelsomino) | Tue 8 Dec, 11:00 am | 25 Nov, calendar sync | **Kearny Steel** |
-| [433600793312](https://app.hubspot.com/contacts/245308986/record/0-47/433600793312) "Follow-up re: Independent Buyout (IBO) Meeting" | Mon 14 Dec, 10:30 am | 3 Dec | **Unknown: question 1** |
+| [433600793312](https://app.hubspot.com/contacts/245308986/record/0-47/433600793312) "Follow-up re: Independent Buyout (IBO) Meeting" | Mon 14 Dec, 10:30 am | 3 Dec | **Paul Cooper**, his second call (Greg, 7 Dec). Stays on this record. |
 
 ## Questions for Michael
 
-1. **The 14 Dec follow-up:** which client is it for? It was booked as a follow-up a day after Paul Cooper was entered, so it is either G Mason's second call (they met on 23 Nov), Paul Cooper's first call booked through the wrong button, or Kearny's. Its phone and EBITDA lines were copied from the merged record, so they don't tell.
+1. ~~The 14 Dec follow-up~~ Answered (Greg, 7 Dec): Paul Cooper's second call. **New question:** his first call is not in HubSpot. When was it, and should it be logged on his record (outcome Completed)?
 2. **Lead Status "In Discussions - Active":** Kearny Steel, G Mason, or both? And what status for Paul Cooper?
-3. **Names:** G Mason's owner is "Greg" (gjemal@gmasongroup.com). Last name? And is Paul Cooper (Elite Roofing) a real referral from Cook M&A? He has no meeting of his own unless it is the 14 Dec one.
+3. **Names:** G Mason's owner is "Greg" (gjemal@gmasongroup.com). Last name? (Paul Cooper is a real Cook M&A referral: the 14 Dec call is his second.)
 
 ## Repair steps (in this order, once answered)
 
@@ -47,7 +47,7 @@ The code fix (never send the cookie with a client submission) is on branch `clau
    - Move meetings 426584150723 and 431140516567 to him. Set 426584150723's outcome (held or not) per Michael.
 4. **Create G Mason Group's owner Greg** (gjemal@gmasongroup.com; Company "G Mason Group"; exact EBITDA $14,000,000, band $10M - $20M; mobile (646) 417-1288; same rep fields).
    - Move meetings 427120222968 and 429730002648 to him. The first is a duplicate of the held second one; mark 427120222968 Completed, or delete it if Michael prefers one record.
-5. **Move the 14 Dec follow-up** per question 1.
+5. **The 14 Dec follow-up stays** on Paul Cooper's record (nothing to move). Log his first call if Michael gives the date.
 6. **Drop the test.** x@dc.com / dsf@xx.com needs nothing beyond step 1.
 7. **Check** that each of the three contacts shows only its own email, meetings and company, and that the rep sees three clients on /partnerschedule. Then run the dashboard's HubSpot sync. By channel should list Kearny Steel, G Mason Group and Elite Roofing under Cook M&A once Cook M&A is on the Partners page.
 
