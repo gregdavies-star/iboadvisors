@@ -32,7 +32,7 @@ The code fix (never send the cookie with a client submission) is on branch `clau
 ## Questions for Michael
 
 1. ~~The 14 Dec follow-up~~ Answered (Greg, 7 Dec): Paul Cooper's second call. **New question:** his first call is not in HubSpot. When was it, and should it be logged on his record (outcome Completed)?
-2. **Lead Status "In Discussions - Active":** Kearny Steel, G Mason, or both? And what status for Paul Cooper?
+2. ~~Lead Status~~ Answered (Greg, 7 Dec): all three contacts are **In Discussions - Lite** (`OPEN`).
 3. **Names:** G Mason's owner is "Greg" (gjemal@gmasongroup.com). Last name? (Paul Cooper is a real Cook M&A referral: the 14 Dec call is his second.)
 
 ## Repair steps (in this order, once answered)
@@ -41,11 +41,11 @@ The code fix (never send the cookie with a client submission) is on branch `clau
 2. **Keep 601372378838 as Paul Cooper** (Elite Roofing, pcooper@eliteroofingusa.net, EBITDA $8,000,000, rep skisielius@cookma.com).
    - Remove its association with the company Kearny Steel Container.
    - Clear mobile/phone (646) 417-1288 (it came in with G Mason).
-   - Set Lead Status per question 2.
-3. **Create Mike Verzaleno** (mike.verzaleno@kearnysteel.com; Company "Kearny Steel Container"; exact EBITDA $12,000,000, band $10M - $20M; `referring_partner` / `referring_partner_email` skisielius@cookma.com; `referring_partner_cell` 6303630157).
+   - Set Lead Status to In Discussions - Lite (`OPEN`).
+3. **Create Mike Verzaleno** (mike.verzaleno@kearnysteel.com; Company "Kearny Steel Container"; exact EBITDA $12,000,000, band $10M - $20M; `referring_partner` / `referring_partner_email` skisielius@cookma.com; `referring_partner_cell` 6303630157; Lead Status In Discussions - Lite).
    - Associate with company [Kearny Steel Container](https://app.hubspot.com/contacts/245308986/record/0-2/370497472198).
    - Move meetings 426584150723 and 431140516567 to him. Set 426584150723's outcome (held or not) per Michael.
-4. **Create G Mason Group's owner Greg** (gjemal@gmasongroup.com; Company "G Mason Group"; exact EBITDA $14,000,000, band $10M - $20M; mobile (646) 417-1288; same rep fields).
+4. **Create G Mason Group's owner Greg** (gjemal@gmasongroup.com; Company "G Mason Group"; exact EBITDA $14,000,000, band $10M - $20M; mobile (646) 417-1288; same rep fields; Lead Status In Discussions - Lite).
    - Move meetings 427120222968 and 429730002648 to him. The first is a duplicate of the held second one; mark 427120222968 Completed, or delete it if Michael prefers one record.
 5. **The 14 Dec follow-up stays** on Paul Cooper's record (nothing to move). Log his first call if Michael gives the date.
 6. **Drop the test.** x@dc.com / dsf@xx.com needs nothing beyond step 1.
