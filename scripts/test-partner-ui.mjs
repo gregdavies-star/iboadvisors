@@ -57,13 +57,15 @@ const browser = await chromium.launch();
 
 async function scenario(name, opts, fn) {
   const context = await browser.newContext({ timezoneId: 'America/New_York', ...(opts.device || { viewport: { width: 1280, height: 900 } }) });
+  // The rep's browser already has a HubSpot visitor cookie, as a real one would.
+  await context.addInitScript(() => { document.cookie = 'hubspotutk=rep-browser-cookie; path=/'; });
   const page = await context.newPage();
   const state = { session: [], books: [], forms: [], availability: [], signedIn: !!opts.signedIn };
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => {
     if (r.request().url().includes('api.hsforms.com')) { state.forms.push(JSON.parse(r.request().postData())); return r.fulfill({ contentType: 'application/json', body: '{"inlineMessage":"ok"}' }); }
     return r.abort();
   });
-  await page.route('**/api/partner-session', (r) => {
+  await page.route('**/api/partner-session', async (r) => {
     const req = r.request();
     if (req.method() === 'GET') {
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify(state.signedIn ? { status: 'signed_in', verified: true, rep: REP, opportunities: opts.opps || OPPS } : { status: 'none' }) });
@@ -71,6 +73,7 @@ async function scenario(name, opts, fn) {
     const body = JSON.parse(req.postData());
     state.session.push(body);
     const reply = (opts.session && opts.session(body, state)) || { status: 'none' };
+    if (opts.slow) await new Promise((done) => setTimeout(done, opts.slow));
     return r.fulfill({ status: reply.httpStatus || 200, contentType: 'application/json', body: JSON.stringify(reply) });
   });
   await page.route('**/api/partner-availability*', (r) => {
@@ -141,6 +144,8 @@ await scenario('first-time rep: email, details (cell required), new client, gues
   await page.click('#ps-form-submit');
   await visible(page, '#ps-picker');
   const form = state.forms[0];
+  assert.equal(form.context.hutk, undefined, 'a referral never carries the rep\'s HubSpot cookie');
+  assert.match(form.context.pageUri, /partnerschedule/);
   const f = Object.fromEntries(form.fields.map((x) => [x.name, x.value]));
   assert.equal(f.referring_partner, 'Nora Newrep');
   assert.equal(f.referring_partner_email, 'new.rep@andrapartners.com');
@@ -216,6 +221,31 @@ await scenario('returning rep: code step, split screen with chips, greyed upcomi
   await shot(page, 'desktop-6-confirmed-followup.png', true);
 });
 
+await scenario('sign-in buttons show they are working and ignore a second click', {
+  slow: 700,
+  session: (b) => (b.action === 'start' ? { status: 'code_sent', challenge: 'abc.def' }
+    : b.action === 'verify' ? { status: 'signed_in', verified: true, rep: REP, opportunities: OPPS } : null),
+}, async (page, state) => {
+  await visible(page, '#ps-rep-email');
+  await page.fill('#ps-rep-email', REP.email);
+  await page.click('#ps-email-submit');
+  const email = page.locator('#ps-email-submit');
+  await page.waitForFunction(() => document.getElementById('ps-email-submit').classList.contains('is-busy'));
+  assert.equal(await email.isDisabled(), true);
+  assert.match(await email.textContent(), /Checking/);
+  assert.equal(await email.evaluate((el) => getComputedStyle(el).opacity), '1', 'busy is solid, not faded like disabled');
+  assert.notEqual(await email.evaluate((el) => getComputedStyle(el, '::before').content), 'none', 'spinner shows');
+  await page.press('#ps-rep-email', 'Enter');
+  await visible(page, '#ps-code');
+  await page.fill('#ps-code', '123456');
+  await page.waitForFunction(() => document.getElementById('ps-code-submit').classList.contains('is-busy'));
+  assert.match(await page.textContent('#ps-code-submit'), /Signing in/);
+  await page.press('#ps-code', 'Enter');
+  await visible(page, '#ps-chips .ps-chip');
+  assert.equal(state.session.filter((b) => b.action === 'start').length, 1, 'one start request');
+  assert.equal(state.session.filter((b) => b.action === 'verify').length, 1, 'one verify request');
+});
+
 await scenario('new client who is already one of the rep\'s: pointed at the chip, nothing sent to HubSpot', {
   signedIn: true,
   session: (b) => (b.action === 'check_client' ? { result: 'existing_opportunity', opportunity: { id: '21', status: 'first_upcoming', nextMeeting: Date.now() + 4 * DAY } } : null),
@@ -252,6 +282,43 @@ await scenario('phone: tabs at the top, both choices above the fold, existing cl
   await page.locator('.ps-chip[data-id="20"]').click();
   await visible(page, '#ps-picker');
   await shot(page, 'phone-3-pick.png', true);
+});
+
+await scenario('view as: rep email plus passphrase shows the rep\'s page, view only (no form sent, nothing booked)', {
+  session: (b) => (b.action === 'start' && b.viewAs === 'open sesame please' ? { status: 'signed_in', verified: true, viewAs: true, rep: REP, opportunities: OPPS }
+    : b.action === 'start' && b.viewAs ? { httpStatus: 403, error: 'view_as_refused' }
+      : b.action === 'check_client' ? { result: 'ok' } : null),
+}, async (page, state) => {
+  await visible(page, '#ps-rep-email');
+  await page.fill('#ps-rep-email', `${REP.email} wrong`);
+  await page.click('#ps-email-submit');
+  await page.locator('#ps-email-error:not([hidden])').waitFor();
+  assert.equal(await page.isVisible('#ps-viewas'), false);
+  await page.fill('#ps-rep-email', `  ${REP.email}   open sesame please `);
+  await page.click('#ps-email-submit');
+  await visible(page, '#ps-chips .ps-chip');
+  assert.deepEqual(state.session.at(-1), { action: 'start', email: REP.email, viewAs: 'open sesame please' });
+  assert.equal(await page.isVisible('#ps-viewas'), true);
+  assert.match(await page.textContent('#ps-viewas'), /Viewing as riley@cookma\.com/);
+  await shot(page, 'viewas-choose.png', true);
+  // New client: straight to the picker, nothing sent to HubSpot; confirm books nothing.
+  await page.fill('#ps-client-name', 'James Carter');
+  await page.fill('#ps-client-email', 'james@carterindustrial.com');
+  await page.fill('#ps-client-revenue', '45M');
+  await page.fill('#ps-client-ebitda', '7.4M');
+  await page.press('#ps-client-ebitda', 'Tab');
+  await page.click('#ps-form-submit');
+  await visible(page, '#ps-picker');
+  await pickFirstTime(page);
+  await page.click('#ps-confirm');
+  await page.locator('#ps-book-error:not([hidden])').waitFor();
+  assert.match(await page.textContent('#ps-book-error'), /View only/);
+  assert.equal(state.forms.length, 0, 'no HubSpot form submission');
+  assert.equal(state.books.length, 0, 'nothing booked');
+  await page.click('#ps-viewas-stop');
+  await visible(page, '#ps-rep-email');
+  assert.equal(await page.isVisible('#ps-viewas'), false);
+  assert.equal(state.session.at(-1).action, 'signout');
 });
 
 await scenario('reload keeps the session and the picker', { signedIn: true }, async (page) => {

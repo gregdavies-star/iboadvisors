@@ -174,7 +174,7 @@ export function readSession(req, now = Date.now()) {
     const i = part.indexOf('=');
     if (i < 0 || part.slice(0, i).trim() !== COOKIE_NAME) continue;
     const s = unseal(decodeURIComponent(part.slice(i + 1).trim()));
-    if (s && typeof s.e === 'string' && typeof s.x === 'number' && s.x > now) return { email: s.e, verified: s.v === true, expires: s.x };
+    if (s && typeof s.e === 'string' && typeof s.x === 'number' && s.x > now) return { email: s.e, verified: s.v === true, expires: s.x, viewAs: s.a === 1 };
     return null;
   }
   return null;
@@ -184,6 +184,29 @@ export function sessionCookie(email, verified, now = Date.now()) {
   const x = now + (verified ? VERIFIED_MS : UNVERIFIED_MS);
   const value = encodeURIComponent(sealed({ e: email, x, v: !!verified }));
   return `${COOKIE_NAME}=${value}; Path=/api; Max-Age=${Math.floor((x - now) / 1000)}; HttpOnly; Secure; SameSite=Lax`;
+}
+
+// View as a rep (Greg, 8 Dec 2026): IBO staff type a rep's email and the
+// passphrase in PARTNER_VIEW_AS_SECRET (12+ characters; unset turns it off)
+// and see the page as that rep for 2 hours. View only: /api/partner-book
+// refuses the session and the page sends nothing to HubSpot.
+export const VIEW_AS_MS = 2 * 3600 * 1000;
+
+export function viewAsEnabled() {
+  return String(process.env.PARTNER_VIEW_AS_SECRET || '').length >= 12;
+}
+
+export function checkViewAs(passphrase) {
+  if (!viewAsEnabled() || typeof passphrase !== 'string' || !passphrase) return false;
+  const a = crypto.createHash('sha256').update(passphrase.trim()).digest();
+  const b = crypto.createHash('sha256').update(String(process.env.PARTNER_VIEW_AS_SECRET).trim()).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+export function viewAsCookie(email, now = Date.now()) {
+  const x = now + VIEW_AS_MS;
+  const value = encodeURIComponent(sealed({ e: email, x, v: true, a: 1 }));
+  return `${COOKIE_NAME}=${value}; Path=/api; Max-Age=${Math.floor(VIEW_AS_MS / 1000)}; HttpOnly; Secure; SameSite=Lax`;
 }
 
 export function clearCookie() {
@@ -360,6 +383,18 @@ export function repView(contact) {
     email: String(p.email || '').trim().toLowerCase(),
     cell: String(p.mobilephone || p.phone || '').trim(),
   };
+}
+
+// A rep HubSpot already knows in full: flagged ibo_partner_rep, with a first
+// and last name and a cell (added on the dashboard's Partners page, or signed
+// in before). They sign in with a code, like a rep with clients, rather than
+// typing their details again (Adam Gelsomino, 8 Dec 2026); and nobody can
+// overwrite those details through 'register' without the code.
+export function isKnownRep(contact) {
+  const p = (contact && contact.properties) || {};
+  if (String(p[REP_PROPERTY] || '').trim().toLowerCase() !== 'true') return false;
+  const rep = repView(contact);
+  return Boolean(rep.firstName && rep.lastName && rep.cell);
 }
 
 // Create or update the rep's contact. Name and cell are written only where

@@ -174,6 +174,29 @@ await test('start: a rep with clients gets a code by email, then verify signs in
   assert.equal(ok.json.opportunities[0].company, 'Acme');
 });
 
+await test('start: a known rep with no clients yet (flagged, name and cell on file) gets a code, not the details form', async () => {
+  const known = { id: '40', properties: { email: 'adam@firm.com', firstname: 'Adam', lastname: 'Known', mobilephone: '555-333-4444', ibo_partner_rep: 'true' } };
+  const partial = { id: '41', properties: { email: 'half@firm.com', firstname: 'Half', lastname: 'Known', mobilephone: '', ibo_partner_rep: 'true' } };
+  portal({ contacts: [known, partial] });
+  const r = res();
+  await session(req('POST', { action: 'start', email: 'adam@firm.com' }), r);
+  assert.equal(r.json.status, 'code_sent', r.raw);
+  assert.equal(emails.length, 1);
+  const code = emails[0].text.match(/\b(\d{6})\b/)[1];
+  const ok = res();
+  await session(req('POST', { action: 'verify', email: 'adam@firm.com', challenge: r.json.challenge, code }), ok);
+  assert.deepEqual([ok.json.rep.firstName, ok.json.rep.lastName, ok.json.rep.cell], ['Adam', 'Known', '555-333-4444']);
+  // A rep without a cell on file still fills in the form.
+  const half = res();
+  await session(req('POST', { action: 'start', email: 'half@firm.com' }), half);
+  assert.equal(half.json.status, 'new');
+  // Nobody can overwrite a known rep's details without the code.
+  const evil = res();
+  await session(req('POST', { action: 'register', email: 'adam@firm.com', firstName: 'Evil', lastName: 'Twin', cell: '555-000-1111' }), evil);
+  assert.equal(evil.statusCode, 409);
+  assert.equal(evil.json.error, 'needs_code');
+});
+
 await test('verify: locks the challenge after too many wrong codes', async () => {
   fullPortal();
   const c = P.makeChallenge('rep@firm.com', '123456', now);
@@ -327,6 +350,44 @@ await test('first meeting: the rep is written onto the client when the referral 
   assert.equal(r2.statusCode, 200, r2.raw);
   const patch2 = calls.find((c) => c.method === 'PATCH');
   assert.deepEqual(patch2.body.properties, { referring_partner_cell: '555-222-3333', exact_annual_ebitda: '7000000' });
+});
+
+await test('view as: staff see a rep\'s page with the passphrase, view only, never with a wrong one', async () => {
+  const ip = { 'x-forwarded-for': '198.51.100.77' };
+  delete process.env.PARTNER_VIEW_AS_SECRET;
+  fullPortal();
+  const off = res();
+  await session(req('POST', { action: 'start', email: 'rep@firm.com', viewAs: 'correct horse battery' }, ip), off);
+  assert.equal(off.statusCode, 403, 'off while the secret is unset');
+  process.env.PARTNER_VIEW_AS_SECRET = 'correct horse battery';
+  const wrong = res();
+  await session(req('POST', { action: 'start', email: 'rep@firm.com', viewAs: 'wrong horse' }, ip), wrong);
+  assert.equal(wrong.statusCode, 403);
+  assert.equal(wrong.headers['set-cookie'], undefined);
+  assert.equal(emails.length, 0);
+  const ok = res();
+  await session(req('POST', { action: 'start', email: 'rep@firm.com', viewAs: 'correct horse battery' }, ip), ok);
+  assert.equal(ok.statusCode, 200, ok.raw);
+  assert.equal(ok.json.viewAs, true);
+  assert.equal(ok.json.rep.firstName, 'Riley');
+  assert.deepEqual(ok.json.opportunities.map((o) => o.id).sort(), ['20', '21']);
+  assert.equal(emails.length, 0, 'no code is emailed to the rep');
+  const cookie = String(ok.headers['set-cookie']).split(';')[0];
+  assert.match(String(ok.headers['set-cookie']), /Max-Age=7200/);
+  // The session reads back as view-as, and booking is refused.
+  const again = res();
+  await session(req('GET', undefined, { cookie }), again);
+  assert.equal(again.json.viewAs, true);
+  const b = res();
+  await book.default(req('POST', followup(), { cookie }), b);
+  assert.equal(b.statusCode, 403);
+  assert.equal(b.json.error, 'view_only');
+  assert.ok(!bookPost(), 'nothing reached the scheduler');
+  // A rep's own session is not view-as.
+  const own = res();
+  await session(req('GET', undefined, { cookie: cookieFor('rep@firm.com') }), own);
+  assert.equal(own.json.viewAs, undefined);
+  delete process.env.PARTNER_VIEW_AS_SECRET;
 });
 
 await test('guests: at most 8, each a valid email', () => {

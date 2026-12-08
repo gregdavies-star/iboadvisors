@@ -132,6 +132,7 @@
      Small helpers
      ------------------------------------------------------------------ */
   function track(name, params) {
+    if (viewAs) return; // staff viewing as a rep: keep the funnel clean
     try {
       var p = params || {};
       p.src = SRC;
@@ -637,6 +638,10 @@
      The rep: email -> code (returning) or details (first visit)
      ------------------------------------------------------------------ */
   var rep = null;            // { firstName, lastName, email, cell }
+  /* Staff viewing the page as a rep ("rep@firm.com passphrase" on the email
+     step): view only. Nothing is sent to HubSpot and nothing is booked; the
+     server refuses the booking too. */
+  var viewAs = false;
   var opportunities = [];    // from /api/partner-session
   var challenge = null;      // { email, token } while the code step is open
   var pendingEmail = '';
@@ -656,11 +661,25 @@
     el.textContent = msg || '';
     el.hidden = !msg;
   }
+  /* A button at work: disabled, a spinner and a "Checking…" label, styled
+     solid (.is-busy) rather than faded, so the first click visibly took and a
+     second click (or Enter) does nothing. */
   function busy(btn, on, label) {
     if (!btn) return;
-    if (on) { btn.setAttribute('data-label', btn.textContent); btn.textContent = label || 'One moment…'; btn.disabled = true; }
-    else { btn.textContent = btn.getAttribute('data-label') || btn.textContent; btn.disabled = false; }
+    if (on) {
+      if (!btn.classList.contains('is-busy')) btn.setAttribute('data-label', btn.textContent);
+      btn.textContent = label || 'One moment…';
+      btn.disabled = true;
+      btn.classList.add('is-busy');
+      btn.setAttribute('aria-busy', 'true');
+    } else {
+      btn.textContent = btn.getAttribute('data-label') || btn.textContent;
+      btn.disabled = false;
+      btn.classList.remove('is-busy');
+      btn.removeAttribute('aria-busy');
+    }
   }
+  function isBusy(btn) { return !!(btn && btn.classList.contains('is-busy')); }
   function networkMessage(r) {
     if (r && r.status === 429) return 'Too many attempts. Wait a few minutes and try again.';
     if (r && r.data && r.data.error === 'not_configured') return 'This page isn’t live yet. Email Michael at ' + HOST.email + ' and he’ll set up the call.';
@@ -678,18 +697,32 @@
   $('ps-email-form').addEventListener('submit', function (e) {
     e.preventDefault();
     setAlert('ps-email-error', '');
-    var email = str($('ps-rep-email').value, 254).toLowerCase();
+    var raw = String($('ps-rep-email').value || '').trim();
+    var asRep = /^(\S+@\S+)\s+(\S.*)$/.exec(raw);
+    if (asRep && EMAIL_RE.test(asRep[1].toLowerCase())) {
+      setFieldError('ps-rep-email', '');
+      startWith(asRep[1].toLowerCase(), $('ps-email-submit'), asRep[2]);
+      return;
+    }
+    var email = str(raw, 254).toLowerCase();
     if (!EMAIL_RE.test(email)) { setFieldError('ps-rep-email', 'Enter your work email address.'); $('ps-rep-email').focus(); return; }
     setFieldError('ps-rep-email', '');
     startWith(email, $('ps-email-submit'));
   });
 
-  function startWith(email, btn) {
+  function startWith(email, btn, passphrase) {
+    if (isBusy(btn)) return Promise.resolve();
     pendingEmail = email;
-    busy(btn, true, 'Checking…');
-    return api(SESSION_URL, 'POST', { action: 'start', email: email }).then(function (r) {
+    busy(btn, true, btn && btn.id === 'ps-code-resend' ? 'Sending…' : 'Checking…');
+    var payload = { action: 'start', email: email };
+    if (passphrase) payload.viewAs = passphrase;
+    return api(SESSION_URL, 'POST', payload).then(function (r) {
       busy(btn, false);
       var st = r.data.status;
+      if (passphrase && !r.ok) {
+        setAlert('ps-email-error', r.data.error === 'view_as_refused' ? 'That didn’t work.' : networkMessage(r));
+        return;
+      }
       if (r.ok && st === 'signed_in') { signedIn(r.data, true); return; }
       if (r.ok && st === 'new') { showRepForm(email); return; }
       if (r.ok && st === 'code_sent') { showCode(email, r.data.challenge); return; }
@@ -719,7 +752,8 @@
     if (code.length !== 6) { setFieldError('ps-code', 'Enter the 6 digits from the email.'); return; }
     setFieldError('ps-code', '');
     var btn = $('ps-code-submit');
-    busy(btn, true, 'Checking…');
+    if (isBusy(btn)) return;
+    busy(btn, true, 'Signing in…');
     api(SESSION_URL, 'POST', { action: 'verify', email: challenge.email, challenge: challenge.token, code: code }).then(function (r) {
       busy(btn, false);
       if (r.ok && r.data.status === 'signed_in') { track('partner_code_verified', {}); signedIn(r.data, true); return; }
@@ -734,7 +768,16 @@
     if (digits.length === 6 && this.value.length >= 6) $('ps-code-form').requestSubmit ? $('ps-code-form').requestSubmit() : null;
   });
   $('ps-code-resend').addEventListener('click', function () {
-    if (challenge) startWith(challenge.email, null).then(function () { setFieldError('ps-code', ''); });
+    var link = $('ps-code-resend');
+    if (!challenge || isBusy(link)) return;
+    startWith(challenge.email, link).then(function () {
+      setFieldError('ps-code', '');
+      if (STATES.code.hidden) return;
+      // Say it worked, then offer the link again.
+      link.textContent = 'new code sent \u2713';
+      link.disabled = true;
+      setTimeout(function () { link.textContent = 'send a new code'; link.disabled = false; }, 5000);
+    });
   });
   $('ps-code-back').addEventListener('click', function () { showEmail(''); });
 
@@ -762,6 +805,7 @@
       return;
     }
     var btn = $('ps-rep-submit');
+    if (isBusy(btn)) return;
     busy(btn, true, 'Saving…');
     api(SESSION_URL, 'POST', { action: 'register', email: pendingEmail, firstName: first, lastName: last, cell: cell }).then(function (r) {
       busy(btn, false);
@@ -771,8 +815,28 @@
     }).catch(function () { busy(btn, false); setAlert('ps-rep-error', networkMessage(null)); });
   });
 
+  function showViewAsBar() {
+    var bar = $('ps-viewas');
+    if (!bar) return;
+    bar.hidden = !viewAs;
+    $('ps-viewas-email').textContent = viewAs && rep ? rep.email : (viewAs ? pendingEmail : '');
+  }
+
+  function signOut() {
+    api(SESSION_URL, 'POST', { action: 'signout' }).catch(function () {});
+    viewAs = false;
+    showViewAsBar();
+    rep = null;
+    opportunities = [];
+    storageRemove(PICK_KEY);
+    showEmail('');
+  }
+  $('ps-viewas-stop').addEventListener('click', signOut);
+
   $('ps-signout').addEventListener('click', function () {
     api(SESSION_URL, 'POST', { action: 'signout' }).catch(function () {});
+    viewAs = false;
+    showViewAsBar();
     rep = null;
     opportunities = [];
     storageRemove(PICK_KEY);
@@ -780,8 +844,10 @@
   });
 
   function signedIn(data, moveFocus) {
+    viewAs = data.viewAs === true;
     rep = data.rep || { firstName: '', lastName: '', email: pendingEmail, cell: '' };
     rep.email = String(rep.email || pendingEmail).toLowerCase();
+    showViewAsBar();
     opportunities = Array.isArray(data.opportunities) ? data.opportunities : [];
     showChoose(moveFocus);
   }
@@ -897,6 +963,15 @@
      ------------------------------------------------------------------ */
   var NOT_LIVE_MESSAGE = 'This form isn’t live yet. Email your client’s details to Michael at ' + HOST.email + ' and he’ll set up the call.';
   var canSubmit = !!HUBSPOT_FORM_GUID && !!tracking && typeof tracking.submitForm === 'function';
+
+  /* Context for a submission about the CLIENT, made from the rep's browser.
+     Never the hubspotutk cookie: HubSpot ties a submission carrying it to the
+     contact that cookie already belongs to, so a rep's second client
+     overwrote the first one's name and email on the same record (Kearny
+     Steel, 19 Nov to 2 Dec 2026). Page only. */
+  function clientContext() {
+    return { pageUri: window.location.href, pageName: document.title };
+  }
   if (!canSubmit && notLive) notLive.hidden = false;
 
   function formFields(lead) {
@@ -922,6 +997,7 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (isBusy(submitBtn)) return;
     hideFormError();
     var result = validateForm();
     if (result.errors.length) {
@@ -953,8 +1029,9 @@
         showFormError('This client is already in touch with IBO Advisors. Email Michael at ' + HOST.email + ' and he’ll set up the call.');
         throw { shown: true };
       }
+      if (viewAs) return true; // view only: the client is not sent to HubSpot
       submitBtn.textContent = 'Sending…';
-      return tracking.submitForm(HUBSPOT_PORTAL_ID, HUBSPOT_FORM_GUID, formFields(lead)).then(function () { return true; });
+      return tracking.submitForm(HUBSPOT_PORTAL_ID, HUBSPOT_FORM_GUID, formFields(lead), { context: clientContext() }).then(function () { return true; });
     }).then(function (sent) {
       busy(submitBtn, false);
       if (!sent) return;
@@ -1559,6 +1636,7 @@
 
   confirmBtn.addEventListener('click', function () {
     if (!picker.slot || !currentPick || booking) return;
+    if (viewAs) { showBookError('View only: you’re viewing this page as ' + escapeHtml(rep ? rep.email : '') + ', so nothing is booked.'); return; }
     var ctx = currentPick;
     var follow = ctx.kind === 'followup';
     if (follow && !who.client && !who.rep) {
@@ -1792,7 +1870,7 @@
           { name: 'email', value: bk.client.email },
           { name: 'pre_call_note', value: prefix + note },
           { name: 'pre_call_note_host', value: HOST.email }
-        ]);
+        ], { context: clientContext() });
       } catch (err) {
         sending = Promise.reject(err);
       }
@@ -1932,6 +2010,8 @@
       STATES.email.removeAttribute('aria-busy');
       if (!(r.ok && r.data.status === 'signed_in')) { storageRemove(PICK_KEY); showEmail(''); return; }
       rep = r.data.rep;
+      viewAs = r.data.viewAs === true;
+      showViewAsBar();
       opportunities = Array.isArray(r.data.opportunities) ? r.data.opportunities : [];
       if (validPick(pick) && pick.rep.email === String(rep.email || '').toLowerCase()) {
         if (pick.kind === 'first') fillForm(pick.lead);

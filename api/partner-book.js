@@ -213,6 +213,7 @@ export default async function handler(req, res) {
   }
   const session = readSession(req, now);
   if (!session) return fail(res, 401, 'unauthorized', 'Your session has ended. Enter your email again.');
+  if (session.viewAs) return fail(res, 403, 'view_only', 'Viewing as this rep is view only; nothing is booked.');
   const repEmail = session.email;
 
   // ---- who is on the call ----
