@@ -284,6 +284,43 @@ await scenario('phone: tabs at the top, both choices above the fold, existing cl
   await shot(page, 'phone-3-pick.png', true);
 });
 
+await scenario('view as: rep email plus passphrase shows the rep\'s page, view only (no form sent, nothing booked)', {
+  session: (b) => (b.action === 'start' && b.viewAs === 'open sesame please' ? { status: 'signed_in', verified: true, viewAs: true, rep: REP, opportunities: OPPS }
+    : b.action === 'start' && b.viewAs ? { httpStatus: 403, error: 'view_as_refused' }
+      : b.action === 'check_client' ? { result: 'ok' } : null),
+}, async (page, state) => {
+  await visible(page, '#ps-rep-email');
+  await page.fill('#ps-rep-email', `${REP.email} wrong`);
+  await page.click('#ps-email-submit');
+  await page.locator('#ps-email-error:not([hidden])').waitFor();
+  assert.equal(await page.isVisible('#ps-viewas'), false);
+  await page.fill('#ps-rep-email', `  ${REP.email}   open sesame please `);
+  await page.click('#ps-email-submit');
+  await visible(page, '#ps-chips .ps-chip');
+  assert.deepEqual(state.session.at(-1), { action: 'start', email: REP.email, viewAs: 'open sesame please' });
+  assert.equal(await page.isVisible('#ps-viewas'), true);
+  assert.match(await page.textContent('#ps-viewas'), /Viewing as riley@cookma\.com/);
+  await shot(page, 'viewas-choose.png', true);
+  // New client: straight to the picker, nothing sent to HubSpot; confirm books nothing.
+  await page.fill('#ps-client-name', 'James Carter');
+  await page.fill('#ps-client-email', 'james@carterindustrial.com');
+  await page.fill('#ps-client-revenue', '45M');
+  await page.fill('#ps-client-ebitda', '7.4M');
+  await page.press('#ps-client-ebitda', 'Tab');
+  await page.click('#ps-form-submit');
+  await visible(page, '#ps-picker');
+  await pickFirstTime(page);
+  await page.click('#ps-confirm');
+  await page.locator('#ps-book-error:not([hidden])').waitFor();
+  assert.match(await page.textContent('#ps-book-error'), /View only/);
+  assert.equal(state.forms.length, 0, 'no HubSpot form submission');
+  assert.equal(state.books.length, 0, 'nothing booked');
+  await page.click('#ps-viewas-stop');
+  await visible(page, '#ps-rep-email');
+  assert.equal(await page.isVisible('#ps-viewas'), false);
+  assert.equal(state.session.at(-1).action, 'signout');
+});
+
 await scenario('reload keeps the session and the picker', { signedIn: true }, async (page) => {
   await visible(page, '.ps-chip');
   await page.locator('.ps-chip[data-id="22"]').click();

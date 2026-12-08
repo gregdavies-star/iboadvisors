@@ -132,6 +132,7 @@
      Small helpers
      ------------------------------------------------------------------ */
   function track(name, params) {
+    if (viewAs) return; // staff viewing as a rep: keep the funnel clean
     try {
       var p = params || {};
       p.src = SRC;
@@ -637,6 +638,10 @@
      The rep: email -> code (returning) or details (first visit)
      ------------------------------------------------------------------ */
   var rep = null;            // { firstName, lastName, email, cell }
+  /* Staff viewing the page as a rep ("rep@firm.com passphrase" on the email
+     step): view only. Nothing is sent to HubSpot and nothing is booked; the
+     server refuses the booking too. */
+  var viewAs = false;
   var opportunities = [];    // from /api/partner-session
   var challenge = null;      // { email, token } while the code step is open
   var pendingEmail = '';
@@ -692,19 +697,32 @@
   $('ps-email-form').addEventListener('submit', function (e) {
     e.preventDefault();
     setAlert('ps-email-error', '');
-    var email = str($('ps-rep-email').value, 254).toLowerCase();
+    var raw = String($('ps-rep-email').value || '').trim();
+    var asRep = /^(\S+@\S+)\s+(\S.*)$/.exec(raw);
+    if (asRep && EMAIL_RE.test(asRep[1].toLowerCase())) {
+      setFieldError('ps-rep-email', '');
+      startWith(asRep[1].toLowerCase(), $('ps-email-submit'), asRep[2]);
+      return;
+    }
+    var email = str(raw, 254).toLowerCase();
     if (!EMAIL_RE.test(email)) { setFieldError('ps-rep-email', 'Enter your work email address.'); $('ps-rep-email').focus(); return; }
     setFieldError('ps-rep-email', '');
     startWith(email, $('ps-email-submit'));
   });
 
-  function startWith(email, btn) {
+  function startWith(email, btn, passphrase) {
     if (isBusy(btn)) return Promise.resolve();
     pendingEmail = email;
     busy(btn, true, btn && btn.id === 'ps-code-resend' ? 'Sending…' : 'Checking…');
-    return api(SESSION_URL, 'POST', { action: 'start', email: email }).then(function (r) {
+    var payload = { action: 'start', email: email };
+    if (passphrase) payload.viewAs = passphrase;
+    return api(SESSION_URL, 'POST', payload).then(function (r) {
       busy(btn, false);
       var st = r.data.status;
+      if (passphrase && !r.ok) {
+        setAlert('ps-email-error', r.data.error === 'view_as_refused' ? 'That didn’t work.' : networkMessage(r));
+        return;
+      }
       if (r.ok && st === 'signed_in') { signedIn(r.data, true); return; }
       if (r.ok && st === 'new') { showRepForm(email); return; }
       if (r.ok && st === 'code_sent') { showCode(email, r.data.challenge); return; }
@@ -797,8 +815,28 @@
     }).catch(function () { busy(btn, false); setAlert('ps-rep-error', networkMessage(null)); });
   });
 
+  function showViewAsBar() {
+    var bar = $('ps-viewas');
+    if (!bar) return;
+    bar.hidden = !viewAs;
+    $('ps-viewas-email').textContent = viewAs && rep ? rep.email : (viewAs ? pendingEmail : '');
+  }
+
+  function signOut() {
+    api(SESSION_URL, 'POST', { action: 'signout' }).catch(function () {});
+    viewAs = false;
+    showViewAsBar();
+    rep = null;
+    opportunities = [];
+    storageRemove(PICK_KEY);
+    showEmail('');
+  }
+  $('ps-viewas-stop').addEventListener('click', signOut);
+
   $('ps-signout').addEventListener('click', function () {
     api(SESSION_URL, 'POST', { action: 'signout' }).catch(function () {});
+    viewAs = false;
+    showViewAsBar();
     rep = null;
     opportunities = [];
     storageRemove(PICK_KEY);
@@ -806,8 +844,10 @@
   });
 
   function signedIn(data, moveFocus) {
+    viewAs = data.viewAs === true;
     rep = data.rep || { firstName: '', lastName: '', email: pendingEmail, cell: '' };
     rep.email = String(rep.email || pendingEmail).toLowerCase();
+    showViewAsBar();
     opportunities = Array.isArray(data.opportunities) ? data.opportunities : [];
     showChoose(moveFocus);
   }
@@ -989,6 +1029,7 @@
         showFormError('This client is already in touch with IBO Advisors. Email Michael at ' + HOST.email + ' and he’ll set up the call.');
         throw { shown: true };
       }
+      if (viewAs) return true; // view only: the client is not sent to HubSpot
       submitBtn.textContent = 'Sending…';
       return tracking.submitForm(HUBSPOT_PORTAL_ID, HUBSPOT_FORM_GUID, formFields(lead), { context: clientContext() }).then(function () { return true; });
     }).then(function (sent) {
@@ -1595,6 +1636,7 @@
 
   confirmBtn.addEventListener('click', function () {
     if (!picker.slot || !currentPick || booking) return;
+    if (viewAs) { showBookError('View only: you’re viewing this page as ' + escapeHtml(rep ? rep.email : '') + ', so nothing is booked.'); return; }
     var ctx = currentPick;
     var follow = ctx.kind === 'followup';
     if (follow && !who.client && !who.rep) {
@@ -1968,6 +2010,8 @@
       STATES.email.removeAttribute('aria-busy');
       if (!(r.ok && r.data.status === 'signed_in')) { storageRemove(PICK_KEY); showEmail(''); return; }
       rep = r.data.rep;
+      viewAs = r.data.viewAs === true;
+      showViewAsBar();
       opportunities = Array.isArray(r.data.opportunities) ? r.data.opportunities : [];
       if (validPick(pick) && pick.rep.email === String(rep.email || '').toLowerCase()) {
         if (pick.kind === 'first') fillForm(pick.lead);

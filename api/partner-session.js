@@ -49,7 +49,7 @@ import { send, header, sameOrigin, readBody, cleanEmail, cleanPhone, clean } fro
 import {
   isConfigured, readSession, sessionCookie, clearCookie, newCode, makeChallenge, checkChallenge, challengeNonce,
   limited, clientIp, findContactByEmail, countReferred, isKnownRep, listOpportunities, repView, upsertRep, sendCodeEmail,
-  meetingsFor, opportunityStatus, REP_PROPS, CLIENT_PROPS, MAX_CODE_TRIES,
+  meetingsFor, opportunityStatus, REP_PROPS, CLIENT_PROPS, MAX_CODE_TRIES, checkViewAs, viewAsCookie,
 } from './_partner.js';
 import { sendAlert } from './_alert.js';
 
@@ -64,7 +64,9 @@ async function signedIn(token, session, now) {
   const rep = contact ? repView(contact) : { firstName: '', lastName: '', email: session.email, cell: '' };
   rep.email = session.email;
   const opportunities = await listOpportunities(token, session.email, now);
-  return { status: 'signed_in', verified: session.verified, rep, opportunities };
+  const out = { status: 'signed_in', verified: session.verified, rep, opportunities };
+  if (session.viewAs) out.viewAs = true;
+  return out;
 }
 
 function upstream(res, where, err) {
@@ -107,7 +109,18 @@ export default async function handler(req, res) {
   if (action === 'start') {
     const email = cleanEmail(body.email);
     if (!email) return fail(res, 400, 'invalid_request', 'Enter a valid email address.');
-    if (session && session.email === email) {
+    if (typeof body.viewAs === 'string' && body.viewAs) {
+      // Staff viewing the page as this rep: the passphrase, never a code.
+      if (limited(`viewas:${ip}`, 5, WINDOW_MS, now)) return fail(res, 429, 'rate_limited', 'Too many attempts. Wait a few minutes and try again.');
+      if (!checkViewAs(body.viewAs)) {
+        console.warn('[partner-session] view-as refused');
+        return fail(res, 403, 'view_as_refused', 'That didn’t work.');
+      }
+      console.info('[partner-session] view-as started', { rep: email });
+      res.setHeader('Set-Cookie', viewAsCookie(email, now));
+      try { return send(res, 200, await signedIn(token, { email, verified: true, viewAs: true }, now)); } catch (err) { return upstream(res, 'session read', err); }
+    }
+    if (session && session.email === email && !session.viewAs) {
       try { return send(res, 200, await signedIn(token, session, now)); } catch (err) { return upstream(res, 'session read', err); }
     }
     if (limited(`ip:${ip}`, 30, WINDOW_MS, now) || limited(`start:${email}`, 5, WINDOW_MS, now)) {

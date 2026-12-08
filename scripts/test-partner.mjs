@@ -352,6 +352,44 @@ await test('first meeting: the rep is written onto the client when the referral 
   assert.deepEqual(patch2.body.properties, { referring_partner_cell: '555-222-3333', exact_annual_ebitda: '7000000' });
 });
 
+await test('view as: staff see a rep\'s page with the passphrase, view only, never with a wrong one', async () => {
+  const ip = { 'x-forwarded-for': '198.51.100.77' };
+  delete process.env.PARTNER_VIEW_AS_SECRET;
+  fullPortal();
+  const off = res();
+  await session(req('POST', { action: 'start', email: 'rep@firm.com', viewAs: 'correct horse battery' }, ip), off);
+  assert.equal(off.statusCode, 403, 'off while the secret is unset');
+  process.env.PARTNER_VIEW_AS_SECRET = 'correct horse battery';
+  const wrong = res();
+  await session(req('POST', { action: 'start', email: 'rep@firm.com', viewAs: 'wrong horse' }, ip), wrong);
+  assert.equal(wrong.statusCode, 403);
+  assert.equal(wrong.headers['set-cookie'], undefined);
+  assert.equal(emails.length, 0);
+  const ok = res();
+  await session(req('POST', { action: 'start', email: 'rep@firm.com', viewAs: 'correct horse battery' }, ip), ok);
+  assert.equal(ok.statusCode, 200, ok.raw);
+  assert.equal(ok.json.viewAs, true);
+  assert.equal(ok.json.rep.firstName, 'Riley');
+  assert.deepEqual(ok.json.opportunities.map((o) => o.id).sort(), ['20', '21']);
+  assert.equal(emails.length, 0, 'no code is emailed to the rep');
+  const cookie = String(ok.headers['set-cookie']).split(';')[0];
+  assert.match(String(ok.headers['set-cookie']), /Max-Age=7200/);
+  // The session reads back as view-as, and booking is refused.
+  const again = res();
+  await session(req('GET', undefined, { cookie }), again);
+  assert.equal(again.json.viewAs, true);
+  const b = res();
+  await book.default(req('POST', followup(), { cookie }), b);
+  assert.equal(b.statusCode, 403);
+  assert.equal(b.json.error, 'view_only');
+  assert.ok(!bookPost(), 'nothing reached the scheduler');
+  // A rep's own session is not view-as.
+  const own = res();
+  await session(req('GET', undefined, { cookie: cookieFor('rep@firm.com') }), own);
+  assert.equal(own.json.viewAs, undefined);
+  delete process.env.PARTNER_VIEW_AS_SECRET;
+});
+
 await test('guests: at most 8, each a valid email', () => {
   const many = Array.from({ length: 9 }, (_, i) => ({ email: `g${i}@x.com` }));
   assert.ok(book.validate(followup({ guests: many }), now).errors.some((e) => e.includes('at most')));

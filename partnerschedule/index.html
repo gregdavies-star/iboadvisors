@@ -71,6 +71,10 @@
   color: var(--color-navy); font-size: var(--text-sm); line-height: 1.6;
 }
 .ps-notice a { text-decoration: underline; text-underline-offset: 3px; }
+/* Staff viewing the page as a rep (view only). */
+.ps-viewas { position: sticky; top: 0; z-index: 50; background: #7a2e0e; color: #fff; font-size: 0.9375rem; padding: 0.625rem 1rem; text-align: center; }
+.ps-viewas[hidden] { display: none; }
+.ps-viewas button { margin-left: 0.75rem; background: none; border: 1px solid rgba(255,255,255,0.7); color: #fff; border-radius: 4px; padding: 0.125rem 0.625rem; font: inherit; cursor: pointer; }
 
 /* ---- State 1: the form ---- */
 .ps-form { margin-top: var(--space-10); }
@@ -490,6 +494,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </header>
 
 <main id="top">
+
+  <div class="ps-viewas" id="ps-viewas" role="status" hidden>Viewing as <strong id="ps-viewas-email"></strong> &middot; view only, nothing is booked or sent <button type="button" id="ps-viewas-stop">Stop viewing</button></div>
 
   <!-- ================= STATE: EMAIL =================
        Every visit starts here. A rep who has never referred anyone goes on to
