@@ -362,6 +362,18 @@ export function repView(contact) {
   };
 }
 
+// A rep HubSpot already knows in full: flagged ibo_partner_rep, with a first
+// and last name and a cell (added on the dashboard's Partners page, or signed
+// in before). They sign in with a code, like a rep with clients, rather than
+// typing their details again (Adam Gelsomino, 8 Dec 2026); and nobody can
+// overwrite those details through 'register' without the code.
+export function isKnownRep(contact) {
+  const p = (contact && contact.properties) || {};
+  if (String(p[REP_PROPERTY] || '').trim().toLowerCase() !== 'true') return false;
+  const rep = repView(contact);
+  return Boolean(rep.firstName && rep.lastName && rep.cell);
+}
+
 // Create or update the rep's contact. Name and cell are written only where
 // the contact has none yet, unless the contact is already a rep (a stranger
 // typing someone's email must not rename an existing prospect). Retries

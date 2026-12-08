@@ -174,6 +174,29 @@ await test('start: a rep with clients gets a code by email, then verify signs in
   assert.equal(ok.json.opportunities[0].company, 'Acme');
 });
 
+await test('start: a known rep with no clients yet (flagged, name and cell on file) gets a code, not the details form', async () => {
+  const known = { id: '40', properties: { email: 'adam@firm.com', firstname: 'Adam', lastname: 'Known', mobilephone: '555-333-4444', ibo_partner_rep: 'true' } };
+  const partial = { id: '41', properties: { email: 'half@firm.com', firstname: 'Half', lastname: 'Known', mobilephone: '', ibo_partner_rep: 'true' } };
+  portal({ contacts: [known, partial] });
+  const r = res();
+  await session(req('POST', { action: 'start', email: 'adam@firm.com' }), r);
+  assert.equal(r.json.status, 'code_sent', r.raw);
+  assert.equal(emails.length, 1);
+  const code = emails[0].text.match(/\b(\d{6})\b/)[1];
+  const ok = res();
+  await session(req('POST', { action: 'verify', email: 'adam@firm.com', challenge: r.json.challenge, code }), ok);
+  assert.deepEqual([ok.json.rep.firstName, ok.json.rep.lastName, ok.json.rep.cell], ['Adam', 'Known', '555-333-4444']);
+  // A rep without a cell on file still fills in the form.
+  const half = res();
+  await session(req('POST', { action: 'start', email: 'half@firm.com' }), half);
+  assert.equal(half.json.status, 'new');
+  // Nobody can overwrite a known rep's details without the code.
+  const evil = res();
+  await session(req('POST', { action: 'register', email: 'adam@firm.com', firstName: 'Evil', lastName: 'Twin', cell: '555-000-1111' }), evil);
+  assert.equal(evil.statusCode, 409);
+  assert.equal(evil.json.error, 'needs_code');
+});
+
 await test('verify: locks the challenge after too many wrong codes', async () => {
   fullPortal();
   const c = P.makeChallenge('rep@firm.com', '123456', now);

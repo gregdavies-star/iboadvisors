@@ -8,15 +8,18 @@
    POST /api/partner-session   Content-Type: application/json
      { action: 'start', email }
        -> { status: 'signed_in', ... }      a session for this email exists
-       -> { status: 'new' }                 never referred anyone: ask for the
-                                            rep's details, no code
-       -> { status: 'code_sent', challenge } has referred clients: a 6-digit
-                                            code is on its way by email
+       -> { status: 'new' }                 never referred anyone and not a
+                                            known rep: ask for the rep's
+                                            details, no code
+       -> { status: 'code_sent', challenge } has referred clients, or is a
+                                            known rep (flagged, with name and
+                                            cell): a 6-digit code by email
      { action: 'verify', email, challenge, code }
        -> { status: 'signed_in', verified: true, ... } and a 30-day cookie
        -> 400 wrong_code | code_expired | too_many_tries
      { action: 'register', email, firstName, lastName, cell }
-       Only for an email that has referred nobody (409 needs_code otherwise).
+       Only for an email that has referred nobody and is not a known rep
+       (409 needs_code otherwise).
        Creates or updates the rep's HubSpot contact (ibo_partner_rep = true;
        cell is required) and sets a 2-hour unverified cookie.
        -> { status: 'signed_in', verified: false, rep, opportunities: [] }
@@ -45,7 +48,7 @@
 import { send, header, sameOrigin, readBody, cleanEmail, cleanPhone, clean } from './_scheduler.js';
 import {
   isConfigured, readSession, sessionCookie, clearCookie, newCode, makeChallenge, checkChallenge, challengeNonce,
-  limited, clientIp, findContactByEmail, countReferred, listOpportunities, repView, upsertRep, sendCodeEmail,
+  limited, clientIp, findContactByEmail, countReferred, isKnownRep, listOpportunities, repView, upsertRep, sendCodeEmail,
   meetingsFor, opportunityStatus, REP_PROPS, CLIENT_PROPS, MAX_CODE_TRIES,
 } from './_partner.js';
 import { sendAlert } from './_alert.js';
@@ -111,8 +114,12 @@ export default async function handler(req, res) {
       return fail(res, 429, 'rate_limited', 'Too many attempts. Wait a few minutes and try again.');
     }
     let count;
-    try { count = await countReferred(token, email); } catch (err) { return upstream(res, 'referral lookup', err); }
-    if (!count) {
+    let known = false;
+    try {
+      count = await countReferred(token, email);
+      if (!count) known = isKnownRep(await findContactByEmail(token, email, REP_PROPS));
+    } catch (err) { return upstream(res, 'referral lookup', err); }
+    if (!count && !known) {
       // A different rep's cookie in this browser no longer applies.
       if (session) res.setHeader('Set-Cookie', clearCookie());
       return send(res, 200, { status: 'new' });
@@ -160,6 +167,7 @@ export default async function handler(req, res) {
     if (limited(`reg:${ip}`, 20, WINDOW_MS, now)) return fail(res, 429, 'rate_limited', 'Too many attempts. Wait a few minutes and try again.');
     try {
       if (await countReferred(token, email)) return fail(res, 409, 'needs_code', 'This email already has clients with us. Sign in with a code.');
+      if (isKnownRep(await findContactByEmail(token, email, REP_PROPS))) return fail(res, 409, 'needs_code', 'We already have your details. Sign in with a code.');
       const saved = await upsertRep(token, { email, firstName, lastName, cell });
       if (saved.missingProperty) {
         sendAlert({ title: 'Partner rep saved without the ibo_partner_rep flag', fields: { fix: 'Create the contact property ibo_partner_rep (single checkbox) in HubSpot.' } }).catch(() => {});
