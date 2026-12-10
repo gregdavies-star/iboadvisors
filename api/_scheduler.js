@@ -30,6 +30,10 @@
      michael  Michael only, for bands $10M - $20M, $20M+ and $10M+. Default
               michael-chasen/ibo-discussion; env IBO_BOOK_SLUG_MICHAEL
               overrides it.
+     direct   /schedule (route 'direct'): Michael's follow-up page, for second
+              and later meetings. Default: the partnerFollowup slug; env
+              IBO_BOOK_SLUG_DIRECT overrides it. Reported to the page as
+              calendar 'michael'.
      team     The round robin (HubSpot picks Michael Chasen or Darren
               Gleeman), for every other band and for an unknown band. Default
               michael-chasen/discussing-the-ibo; env IBO_BOOK_SLUG_TEAM
@@ -170,6 +174,11 @@ export const LINKS = {
   michael: { slug: process.env.IBO_BOOK_SLUG_MICHAEL || 'michael-chasen/ibo-discussion' },
   team: { slug: process.env.IBO_BOOK_SLUG_TEAM || 'michael-chasen/discussing-the-ibo' },
 };
+// /schedule (route 'direct'): the link Michael sends for second and later
+// meetings, so it books his follow-up page ("Follow-up re: Independent
+// Buyout (IBO) Meeting", no first-call prep text). Env IBO_BOOK_SLUG_DIRECT
+// overrides it.
+LINKS.direct = { slug: process.env.IBO_BOOK_SLUG_DIRECT || LINKS.partnerFollowup.slug };
 
 // EBITDA bands. The contact property
 // what_is_your_approximate_annual_ebitda_profit has nine options (verified

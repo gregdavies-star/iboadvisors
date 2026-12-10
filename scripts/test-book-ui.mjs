@@ -238,10 +238,12 @@ await scenario('/book from /schedule (route=direct): route sent to both endpoint
 }, async (page, state) => {
   assert.ok(state.availUrls.length && state.availUrls.every((u) => u.includes('route=direct')));
   assert.ok(state.availUrls.every((u) => !u.includes('band=')), 'no band');
+  assert.match(await page.textContent('#book-pick-title'), /next call with Michael/);
   await pickSlot(page);
   await page.click('#book-confirm');
   await page.locator('#book-state-confirmed').waitFor({ state: 'visible' });
   assert.equal(state.bookBodies[0].route, 'direct');
+  assert.equal(await page.isVisible('.bk-cover'), false, 'first-call agenda hidden on the confirmation');
   assert.equal(state.bookBodies[0].band, undefined);
 });
 await scenario('plain /book never sends route', { query: KNOWN }, async (page, state) => {
@@ -252,6 +254,7 @@ await scenario('plain /book never sends route', { query: KNOWN }, async (page, s
   await page.click('#book-confirm');
   await page.locator('#book-state-confirmed').waitFor({ state: 'visible' });
   assert.equal(state.bookBodies[0].route, undefined);
+  assert.equal(await page.isVisible('.bk-cover'), true, 'first-call agenda shown on the confirmation');
 });
 
 // ---- /schedule: name, email, optional phone, then /book?route=direct ----
@@ -277,17 +280,10 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
     await page.fill('#sc-email', 'pat@example.com');
     await page.fill('#sc-cellNumber', '(212) 555-0100');
     await Promise.all([page.waitForURL(/\/book\?/), page.click('#sc-submit')]);
-    assert.equal(submissions.length, 1);
-    assert.match(submissions[0].url, /245308986\/ec6307ff-aa5a-4e75-b423-11846eab6ad7$/);
-    const f = Object.fromEntries(submissions[0].body.fields.map((x) => [x.name, x.value]));
-    assert.equal(f.firstname, 'Pat');
-    assert.equal(f.lastname, 'Owner');
-    assert.equal(f.email, 'pat@example.com');
-    assert.equal(f.phone, '(212) 555-0100');
-    assert.equal(f.role, undefined);
-    assert.equal(f.what_is_your_approximate_annual_ebitda_profit, undefined);
-    assert.equal(f.ibo_qualified, undefined);
+    assert.equal(submissions.length, 0, 'no HubSpot form submission (existing contacts; would re-enrol nurture)');
     const u = new URL(page.url());
+    assert.equal(u.searchParams.get('firstName'), 'Pat');
+    assert.equal(u.searchParams.get('lastName'), 'Owner');
     assert.equal(u.searchParams.get('route'), 'direct');
     assert.equal(u.searchParams.get('src'), 'schedule');
     assert.equal(u.searchParams.get('email'), 'pat@example.com');

@@ -559,12 +559,17 @@ await test('availability handler: lookup failure falls back to the URL band', as
 });
 
 // ---- route=direct (/schedule) ----
+await test('LINKS.direct defaults to the follow-up page, never the first-call links', () => {
+  assert.equal(LINKS.direct.slug, LINKS.partnerFollowup.slug);
+  assert.notEqual(LINKS.direct.slug, LINKS.michael.slug);
+  assert.notEqual(LINKS.direct.slug, LINKS.team.slug);
+});
 await test('book.validate: route accepts direct or empty, rejects anything else', () => {
   assert.equal(book.validate({ ...goodBody(), route: 'direct' }, now).value.direct, true);
   assert.equal(book.validate(goodBody(), now).value.direct, false);
   assert.ok(book.validate({ ...goodBody(), route: 'team' }, now).errors.length);
 });
-await test('availability handler: route=direct reads michael with no band and drops the EBITDA question', async () => {
+await test('availability handler: route=direct reads the follow-up page (calendar michael) with no band and drops the EBITDA question', async () => {
   useFetch([
     [isAvailability, () => jsonResponse(200, availabilityBody([base]))],
     [isDetails, detailsResponse(200, DETAILS)],
@@ -576,7 +581,7 @@ await test('availability handler: route=direct reads michael with no band and dr
   assert.equal(res.json.band, null);
   assert.ok(!res.json.questions.some((q) => q.name === EBITDA_PROPERTY));
   assert.equal(res.json.questions.length, 3);
-  assert.ok(calls.every((c) => c.url.includes(encodeURIComponent(LINKS.michael.slug))));
+  assert.ok(calls.every((c) => c.url.includes(encodeURIComponent(LINKS.direct.slug))));
   // a small band does not move route=direct off Michael's link
   const res2 = fakeRes();
   await availability.default({ method: 'GET', url: '/api/availability?route=direct&band=%240%20-%20%243M' }, res2);
@@ -586,7 +591,7 @@ await test('availability handler: route=direct reads michael with no band and dr
   await availability.default({ method: 'GET', url: '/api/availability?route=michael' }, res3);
   assert.equal(res3.json.calendar, 'team');
 });
-await test('book handler: route=direct books michael without an EBITDA answer', async () => {
+await test('book handler: route=direct books the follow-up page without an EBITDA answer', async () => {
   useFetch([
     [isContactSearch, () => jsonResponse(403, {})],
     [isAvailability, () => jsonResponse(200, availabilityBody([base]))],
@@ -600,7 +605,7 @@ await test('book handler: route=direct books michael without an EBITDA answer', 
   assert.equal(res.statusCode, 200, res.raw);
   assert.equal(res.json.calendar, 'michael');
   const post = calls.find((c) => isBookPost(c.url, { method: c.method }));
-  assert.equal(post.body.slug, LINKS.michael.slug);
+  assert.equal(post.body.slug, LINKS.direct.slug);
   assert.ok(!post.body.formFields.some((f) => f.name === EBITDA_PROPERTY));
   // flagged for nurture suppression (list 322), after the booking
   const up = calls.find((c) => isUpsert(c.url));
@@ -621,7 +626,7 @@ await test('book handler: route=direct fills EBITDA from the stored contact band
   assert.equal(res.statusCode, 200, res.raw);
   assert.equal(res.json.calendar, 'michael');
   const post = calls.find((c) => c.method === 'POST' && !isContactSearch(c.url));
-  assert.equal(post.body.slug, LINKS.michael.slug);
+  assert.equal(post.body.slug, LINKS.direct.slug);
   assert.deepEqual(post.body.formFields.find((f) => f.name === EBITDA_PROPERTY), { name: EBITDA_PROPERTY, value: '$5M - $10M' });
 });
 

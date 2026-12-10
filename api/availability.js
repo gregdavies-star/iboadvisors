@@ -48,9 +48,10 @@
                   /api/book, so both endpoints read the same link and the
                   booking re-check cannot 409 for routing reasons. An invalid
                   email is ignored. Without email, routing uses `band` only.
-     route        'direct' (from /schedule, the link Michael sends to people
-                  he has already qualified): always Michael Chasen's own
-                  link ('michael'), whatever the band, and the EBITDA
+     route        'direct' (from /schedule, the link Michael sends for second
+                  and later meetings): always Michael's follow-up page
+                  (LINKS.direct, reported as calendar 'michael'), whatever
+                  the band, and the EBITDA
                   question is left out of `questions` so it is never asked
                   (/api/book fills it from the contact's stored band when
                   there is one). Any other value is ignored.
@@ -115,7 +116,7 @@ export default async function handler(req, res) {
   const band = contactBand || urlBand || null;
   const bandSource = contactBand ? 'contact' : urlBand ? 'request' : 'none';
   const calendar = direct ? 'michael' : linkForBand(band);
-  const slug = LINKS[calendar].slug;
+  const slug = direct ? LINKS.direct.slug : LINKS[calendar].slug;
 
   // Link details are a nice-to-have: their failure never fails the response.
   const detailsPromise = fetchLinkDetails(token, slug, timezone).catch((err) => {

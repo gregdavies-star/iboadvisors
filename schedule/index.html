@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
-<title>Schedule a call with Michael Chasen | IBO Advisors</title>
-<meta name="description" content="A 30-minute confidential call with Michael Chasen, Managing Partner of IBO Advisors." />
+<title>Schedule your next call with Michael Chasen | IBO Advisors</title>
+<meta name="description" content="Schedule your next 30-minute call with Michael Chasen, Managing Partner of IBO Advisors." />
 <meta name="robots" content="noindex, nofollow" />
 <link rel="canonical" href="https://www.iboadvisors.com/schedule" />
 <!-- Global Privacy Control. Must stay first, and stay synchronous: it sets
@@ -19,13 +19,14 @@
 <link rel="stylesheet" href="/style.css" />
 <style>
 /* ==========================================================================
-   /schedule - the unqualified booking link Michael sends to people he has
-   already qualified (orphan, noindex). The same flow as the Learn More form
-   (/meet): name, email and optional phone, submitted to the same HubSpot
-   form, then on to /book. There is no role or EBITDA question, and no
-   qualified-lead ad conversion. /book is opened with route=direct, so it
-   books Michael's own link (never the round robin) and never asks the
-   EBITDA question. Behaviour: /schedule/schedule.js.
+   /schedule - the link Michael sends for second and later meetings
+   (orphan, noindex). The Learn More flow (/meet) without the role and
+   EBITDA questions: name, email and optional phone, then on to /book with
+   route=direct, which books Michael's follow-up page ("Follow-up re:
+   Independent Buyout (IBO) Meeting") and never asks the EBITDA question.
+   No HubSpot form is submitted here (these are existing contacts, and a
+   Learn More submission could re-enrol them in nurture) and no ad
+   conversion fires. Behaviour: /schedule/schedule.js.
    ========================================================================== */
 .sc-section { padding: clamp(var(--space-10), 6vw, var(--space-20)) 0; }
 .sc-card {
@@ -35,8 +36,7 @@
 }
 .site-header__inner { justify-content: flex-start; }
 </style>
-<!-- HubSpot tracking code (portal 245308986, NA2): page views and the
-     hubspotutk cookie the Forms API submission carries. -->
+<!-- HubSpot tracking code (portal 245308986, NA2): page views. -->
 <script type="text/javascript" id="hs-script-loader" async defer src="//js-na2.hs-scripts.com/245308986.js"></script>
 </head>
 <body class="sc-page">
@@ -57,10 +57,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <section class="sc-section">
     <div class="container">
       <div class="sc-card">
-        <h1 class="ibo-modal__title" id="sc-title">Schedule your call with Michael</h1>
-        <p class="ibo-modal__intro">A 30-minute confidential call with Michael Chasen, Managing Partner. Please provide a few details, then pick a time.</p>
-        <!-- data-hs-do-not-collect: the lead reaches HubSpot through the
-             Forms API with first and last name split (see CLAUDE.md). -->
+        <h1 class="ibo-modal__title" id="sc-title">Schedule your next call with Michael</h1>
+        <p class="ibo-modal__intro">30 minutes on Zoom with Michael Chasen, Managing Partner. Confirm your details, then pick a time.</p>
+        <!-- data-hs-do-not-collect: nothing here goes to HubSpot; the
+             booking itself (/api/book) carries the details. -->
         <form id="sc-form" novalidate data-hs-do-not-collect="true">
           <div class="ibo-field">
             <label class="ibo-field__label" for="sc-fullName">Full name</label>

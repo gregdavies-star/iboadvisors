@@ -31,8 +31,9 @@
    LINKS in ./_scheduler.js (env overrides IBO_BOOK_SLUG_MICHAEL and
    IBO_BOOK_SLUG_TEAM); the client never names a slug. The one exception
    to band routing is `route: 'direct'`, sent by /book when it was opened
-   from /schedule (the unqualified link Michael sends to people he has
-   already qualified): it always books 'michael', and the link's EBITDA
+   from /schedule (the link Michael sends for second and later meetings):
+   it always books Michael's follow-up page (LINKS.direct, reported as
+   calendar 'michael'), and the link's EBITDA
    question is treated as optional (filled from the band when known).
 
    Booking questions: the link's own questions are read from HubSpot. A
@@ -245,7 +246,7 @@ export default async function handler(req, res) {
   const band = contactBand || value.band || answerBand || null;
   const bandSource = contactBand ? 'contact' : value.band ? 'request' : answerBand ? 'answer' : 'none';
   const calendar = value.direct ? 'michael' : linkForBand(band);
-  const slug = LINKS[calendar].slug;
+  const slug = value.direct ? LINKS.direct.slug : LINKS[calendar].slug;
 
   // 2. The slot must be open right now on that link (:00/:30 only); the
   //    link's questions are read at the same time.

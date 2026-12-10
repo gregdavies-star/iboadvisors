@@ -14,7 +14,7 @@ This is a static HTML/CSS site — no build step required. The only server code 
 
 - `index.html` — single-page site (hero, mechanism, track record, team, contact/experts sections)
 - `book/` — the on-site booking page `/book` (noindex): our own month-grid picker over `/api/availability` and `/api/book` (:00/:30 starts, routed by EBITDA band to Michael's link or the Michael/Darren round robin), asking inline only for details the hand-off did not carry, then an IBO-styled confirmation with the booked host, the optional pre-call note, and a post of the meeting attribution to HubSpot
-- `schedule/` — orphan page `/schedule` (noindex) Michael sends to people he has already qualified: name, email and optional phone, then `/book` with `route=direct`, which always books Michael's own link without the EBITDA question and flags the contact for nurture suppression (see CLAUDE.md)
+- `schedule/` — orphan page `/schedule` (noindex) Michael sends for second and later meetings: name, email and optional phone, then `/book` with `route=direct`, which books Michael's follow-up scheduling page without the EBITDA question and flags the contact for nurture suppression (see CLAUDE.md)
 - `partnerschedule/` — orphan page for referral partner reps: first meetings for new clients and follow-ups for existing ones on Michael's calendar (see CLAUDE.md)
 - `style.css`, `base.css` — styling
 - `assets/` — images (hero art, founder portrait, industry icons)

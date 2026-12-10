@@ -44,7 +44,7 @@
    sent to both endpoints as `band`; it answers the EBITDA question when it
    is one of that question's options); src (modal, ibo-exit, calculator,
    pdf, email, schedule; else direct) for tracking; route=direct (set by
-   /schedule) books Michael's own link without the EBITDA question.
+   /schedule) books Michael's follow-up page without the EBITDA question.
 
    Availability is asked for with the visitor's email once it is known, so
    the server can route on the band stored on their HubSpot contact. A new
@@ -215,12 +215,17 @@
   }
   var SRC = entrySource();
 
-  // route=direct: opened from /schedule, the link Michael sends to people he
-  // has already qualified. The server then always books Michael's own link
-  // and never asks the EBITDA question (it leaves it out of `questions`).
+  // route=direct: opened from /schedule, the link Michael sends for second
+  // and later meetings. The server then always books Michael's follow-up
+  // page and never asks the EBITDA question (it leaves it out of `questions`).
   var DIRECT = (function () {
     try { return new URLSearchParams(window.location.search).get('route') === 'direct'; } catch (e) { return false; }
   })();
+  // A follow-up: the first-call agenda ("What we'll cover") does not apply.
+  if (DIRECT) {
+    var coverSection = document.querySelector('.bk-cover');
+    if (coverSection) coverSection.hidden = true;
+  }
 
   /* ------------------------------------------------------------------
      Session storage (a reload after booking shows the confirmation again)
@@ -1244,7 +1249,10 @@
   function renderCalendarCopy() {
     var title = $('book-pick-title');
     var lede = $('book-pick-lede');
-    if (picker.calendar === 'michael') {
+    if (DIRECT) {
+      title.textContent = 'Pick a time for your next call with Michael';
+      lede.textContent = '30 minutes on Zoom with Michael Chasen, Managing Partner. Confidential.';
+    } else if (picker.calendar === 'michael') {
       title.textContent = 'Pick a time on Michael’s calendar';
       lede.textContent = '30 minutes on Zoom with Michael Chasen, Managing Partner. Confidential. No preparation, no documents, no obligation.';
     } else {
