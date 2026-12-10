@@ -3,8 +3,8 @@
 
      npm run test:blackout
 
-   Covers the dated blackout in api/_scheduler.js (default 30 Nov - 7 Dec 2026,
-   America/New_York, both ends inclusive): range parsing and boundaries, the
+   Covers the dated blackout in api/_scheduler.js (default closes 11-16 Dec, 19 Dec - 3 Jan
+   and, until 4 Jan, 16 Jan on; America/New_York, both ends inclusive): range parsing and boundaries, the
    hasMore hint, and that all four scheduler endpoints refuse a blacked-out
    time while still offering and booking times outside it. HubSpot is replaced
    by a fake globalThis.fetch. Run test-scheduler.mjs for everything else.
@@ -29,7 +29,8 @@ const DAY = 86400000;
 const MIN = 60000;
 const now = Date.now();
 const etDate = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
-process.env.IBO_BLACKOUT = `${etDate(now + DAY)}/${etDate(now + 10 * DAY)}`;
+// the second range always ends in a later month, so the hasMore hint is on for the current month
+process.env.IBO_BLACKOUT = `${etDate(now + DAY)}/${etDate(now + 10 * DAY)},${etDate(now + 45 * DAY)}/${etDate(now + 46 * DAY)}`;
 const sched = await import('../api/_scheduler.js');
 const book = await import('../api/book.js');
 const partnerBook = await import('../api/partner-book.js');
@@ -91,27 +92,37 @@ const before = Math.ceil((now + 3 * 3600000) / HALF) * HALF; // today, before it
 console.log('blackout tests');
 
 // ---- the shipped default ----
-await test('default blackout is 30 Nov - 7 Dec 2026 ET, both days inclusive', () => {
-  const [b] = def.BLACKOUTS;
-  assert.equal(def.BLACKOUTS.length, 1);
-  assert.equal(new Date(b.start).toISOString(), '2026-11-30T05:00:00.000Z');
-  assert.equal(new Date(b.end).toISOString(), '2026-12-08T05:00:00.000Z');
+await test('default blackout: three ranges, the last a cap that ends 5 Jan 2027 00:00 ET', () => {
+  assert.equal(def.BLACKOUTS.length, 3);
+  const iso = (ms) => new Date(ms).toISOString();
+  const [a, b, c] = def.BLACKOUTS;
+  assert.equal(iso(a.start), '2026-12-11T05:00:00.000Z');
+  assert.equal(iso(a.end), '2026-12-17T05:00:00.000Z');
+  assert.equal(iso(b.start), '2026-12-19T05:00:00.000Z');
+  assert.equal(iso(b.end), '2027-01-04T05:00:00.000Z');
+  assert.equal(iso(c.start), '2027-01-16T05:00:00.000Z');
+  assert.equal(iso(c.until), '2027-01-05T05:00:00.000Z');
+  assert.equal(a.until, undefined);
 });
-await test('default blackout boundaries: Nov 29 23:30 ET open, Nov 30 00:00 ET out, Dec 7 23:30 ET out, Dec 8 00:00 ET open', () => {
+await test('default: Dec 10, 17, 18 and Jan 4-15 are open; Dec 11-16, Dec 19 - Jan 3 and Jan 16+ are not (while the cap is active)', () => {
   const t = (iso) => Date.parse(iso);
-  assert.equal(def.inBlackout(t('2026-11-30T04:30:00Z')), false);
-  assert.equal(def.inBlackout(t('2026-11-30T05:00:00Z')), true);
-  assert.equal(def.inBlackout(t('2026-12-08T04:30:00Z')), true);
-  assert.equal(def.inBlackout(t('2026-12-08T05:00:00Z')), false);
-  // Auckland visitor: Dec 8 09:00 NZDT is Dec 7 15:00 ET, still blacked out; Dec 8 19:00 NZDT is Dec 8 01:00 ET, open
-  assert.equal(def.inBlackout(t('2026-12-07T20:00:00Z')), true);
-  assert.equal(def.inBlackout(t('2026-12-08T06:00:00Z')), false);
+  const now = t('2026-12-10T14:00:00Z');
+  const open = ['2026-12-10T20:00:00Z', '2026-12-17T15:00:00Z', '2026-12-18T23:30:00Z' /* 6:30 PM ET */, '2026-12-18T04:59:00Z' /* Dec 17 23:59 ET */, '2027-01-04T05:00:00Z', '2027-01-15T23:30:00Z'];
+  const shut = ['2026-12-11T05:00:00Z', '2026-12-14T15:00:00Z', '2026-12-17T04:59:00Z' /* Dec 16 23:59 ET */, '2026-12-19T05:00:00Z', '2026-12-24T15:00:00Z', '2027-01-03T23:00:00Z', '2027-01-04T04:30:00Z', '2027-01-16T05:00:00Z', '2027-02-01T15:00:00Z'];
+  for (const iso of open) assert.equal(def.inBlackout(t(iso), def.BLACKOUTS, now), false, iso);
+  for (const iso of shut) assert.equal(def.inBlackout(t(iso), def.BLACKOUTS, now), true, iso);
+});
+await test('default: the cap switches itself off on Jan 5 (Jan 16+ opens; closed ranges stay expired)', () => {
+  const t = (iso) => Date.parse(iso);
+  assert.equal(def.inBlackout(t('2027-01-20T15:00:00Z'), def.BLACKOUTS, t('2027-01-04T22:00:00Z')), true); // Jan 4 evening: still capped
+  assert.equal(def.inBlackout(t('2027-01-20T15:00:00Z'), def.BLACKOUTS, t('2027-01-05T05:00:00Z')), false); // Jan 5 00:00 ET: moving window
+  assert.equal(def.inBlackout(t('2027-01-20T15:00:00Z'), def.BLACKOUTS, t('2027-01-05T15:00:00Z')), false);
 });
 await test('extractSlots drops blacked-out starts (and explicit options.blackouts overrides the default)', () => {
   const t = (iso) => Date.parse(iso);
-  const starts = [t('2026-11-29T20:00:00Z'), t('2026-12-02T15:00:00Z'), t('2026-12-08T15:00:00Z')];
+  const starts = [t('2026-12-10T20:00:00Z'), t('2026-12-14T15:00:00Z'), t('2026-12-17T15:00:00Z')];
   const data = availabilityBody(starts);
-  const ref = t('2026-11-24T00:00:00Z');
+  const ref = t('2026-12-10T14:00:00Z');
   assert.deepEqual(def.extractSlots(data, ref, { halfHourOnly: true }).map((s) => s.start), [starts[0], starts[2]]);
   assert.deepEqual(def.extractSlots(data, ref, { halfHourOnly: true, blackouts: [] }).map((s) => s.start), starts);
 });
@@ -130,23 +141,42 @@ await test('parseBlackouts: none/empty, several ranges, DST day, malformed', () 
   const [dst] = def.parseBlackouts('2027-03-14/2027-03-14');
   assert.equal(new Date(dst.start).toISOString(), '2027-03-14T05:00:00.000Z');
   assert.equal(new Date(dst.end).toISOString(), '2027-03-15T04:00:00.000Z');
+  // '@date' makes a cap that applies through that day, inclusive
+  const [cap] = def.parseBlackouts('2027-01-16/2027-12-31@2027-01-04');
+  assert.equal(new Date(cap.until).toISOString(), '2027-01-05T05:00:00.000Z');
+  for (const s of ['2027-01-16/2027-12-31@2027-02-30', '2027-01-16/2027-12-31@soon', '2027-01-16/2027-12-31@']) {
+    assert.equal(def.parseBlackouts(s), null, s);
+  }
   for (const s of ['soon', '2026-12-07/2026-11-30', '2026-11-30', '2026-13-01/2026-13-02', '2026-02-30/2026-03-02', '2026-11-30/2026-12-07;x']) {
     assert.equal(def.parseBlackouts(s), null, s);
   }
 });
 
 // ---- the hasMore hint ----
-await test('blackoutImpliesMore: true while the blackout still ends in or after the month asked for', () => {
+await test('hasMore hint (default blackout): Dec opens onto Jan, Jan does not open onto Feb, no dead ends', () => {
   const tz = 'America/New_York';
+  const dec10 = Date.parse('2026-12-10T15:00:00Z');
+  const dec19 = Date.parse('2026-12-19T15:00:00Z');
+  const jan4 = Date.parse('2027-01-04T15:00:00Z');
+  const jan5 = Date.parse('2027-01-05T15:00:00Z');
+  for (const now of [dec10, dec19]) {
+    assert.equal(def.blackoutImpliesMore(now, tz, 0), true); // Dec asked: closed range ends in Jan
+    assert.equal(def.blackoutImpliesMore(now, tz, 1), false); // Jan asked: nothing later is hinted
+    assert.equal(def.capEndsMonth(now, tz, 0), false); // Jan is still to come
+    assert.equal(def.capEndsMonth(now, tz, 1), true); // the cap starts Jan 16: ignore HubSpot's hasMore for Jan
+  }
+  assert.equal(def.blackoutImpliesMore(jan4, tz, 0), false); // Jan asked on Jan 4: closed ranges are over
+  assert.equal(def.capEndsMonth(jan4, tz, 0), true);
+  assert.equal(def.capEndsMonth(jan5, tz, 0), false); // cap over: HubSpot's hasMore is back in charge
+  assert.equal(def.blackoutImpliesMore(jan5, tz, 0), false);
+  assert.equal(def.blackoutImpliesMore(dec10, tz, 0, []), false);
+});
+await test('blackoutImpliesMore: a plain blackout ending in a later month hints; one ending in the same month does not', () => {
+  const tz = 'America/New_York';
+  const r = def.parseBlackouts('2026-11-30/2026-12-07');
   const nov24 = Date.parse('2026-11-24T15:00:00Z');
-  const nov30 = Date.parse('2026-11-30T15:00:00Z');
-  const dec8 = Date.parse('2026-12-08T15:00:00Z');
-  assert.equal(def.blackoutImpliesMore(nov24, tz, 0), true); // Nov asked, blackout ends in Dec
-  assert.equal(def.blackoutImpliesMore(nov30, tz, 0), true); // the Nov 30 dead-end case
-  assert.equal(def.blackoutImpliesMore(nov30, tz, 1), true); // Dec asked, blackout ends Dec 7
-  assert.equal(def.blackoutImpliesMore(nov30, tz, 2), false); // Jan asked
-  assert.equal(def.blackoutImpliesMore(dec8, tz, 0), false); // over
-  assert.equal(def.blackoutImpliesMore(nov24, tz, 0, []), false);
+  assert.equal(def.blackoutImpliesMore(nov24, tz, 0, r), true);
+  assert.equal(def.blackoutImpliesMore(nov24, tz, 1, r), false);
 });
 
 // ---- endpoints ----

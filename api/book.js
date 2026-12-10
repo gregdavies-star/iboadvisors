@@ -29,7 +29,12 @@
    ./_scheduler.js). linkForBand() then picks 'michael' ($10M - $20M,
    $20M+, $10M+: Michael Chasen's own link) or 'team' (everything else: the round robin). Slugs come from
    LINKS in ./_scheduler.js (env overrides IBO_BOOK_SLUG_MICHAEL and
-   IBO_BOOK_SLUG_TEAM); nothing from the client names a calendar.
+   IBO_BOOK_SLUG_TEAM); the client never names a slug. The one exception
+   to band routing is `route: 'direct'`, sent by /book when it was opened
+   from /schedule (the link Michael sends for second and later meetings):
+   it always books Michael's follow-up page (LINKS.direct, reported as
+   calendar 'michael'), and the link's EBITDA
+   question is treated as optional (filled from the band when known).
 
    Booking questions: the link's own questions are read from HubSpot. A
    required question missing from `answers` is a 400 missing_answers, except
@@ -81,7 +86,7 @@
 
 import { sendAlert } from './_alert.js';
 import {
-  findSlot, fetchLinkDetails, findContactBand, linkForBand, isValidTimeZone, isTimeout, hubspotSubset,
+  findSlot, fetchLinkDetails, findContactBand, flagScheduleBooking, SCHEDULE_FLAG_PROPERTY, linkForBand, isValidTimeZone, isTimeout, hubspotSubset,
   EBITDA_BANDS, LINK_BANDS, EBITDA_PROPERTY, CONFLICT_RE, LINKS, DURATION_MS, SCHEDULER_BASE,
   send, clean, cleanEmail, cleanPhone, header, sameOrigin, readBody,
 } from './_scheduler.js';
@@ -164,8 +169,15 @@ export function validate(body, now = Date.now()) {
     }
   }
 
+  // 'direct' = /schedule: Michael's own link, no EBITDA question required.
+  let direct = false;
+  if (body.route !== undefined && body.route !== null && body.route !== '') {
+    if (body.route === 'direct') direct = true;
+    else errors.push("route must be 'direct', or empty");
+  }
+
   if (errors.length) return { errors };
-  return { errors: [], value: { startTime, timezone, firstName, lastName, email, phone, sid, band, answers } };
+  return { errors: [], value: { startTime, timezone, firstName, lastName, email, phone, sid, band, answers, direct } };
 }
 
 export function isPhoneQuestion(q) {
@@ -233,8 +245,8 @@ export default async function handler(req, res) {
   const answerBand = EBITDA_BANDS.includes(value.answers[EBITDA_PROPERTY]) ? value.answers[EBITDA_PROPERTY] : null;
   const band = contactBand || value.band || answerBand || null;
   const bandSource = contactBand ? 'contact' : value.band ? 'request' : answerBand ? 'answer' : 'none';
-  const calendar = linkForBand(band);
-  const slug = LINKS[calendar].slug;
+  const calendar = value.direct ? 'michael' : linkForBand(band);
+  const slug = value.direct ? LINKS.direct.slug : LINKS[calendar].slug;
 
   // 2. The slot must be open right now on that link (:00/:30 only); the
   //    link's questions are read at the same time.
@@ -262,8 +274,14 @@ export default async function handler(req, res) {
   }
 
   // 3. Required questions.
+  //    On route 'direct' (/schedule) the EBITDA question is not required:
+  //    it is answered from the band when one is known, else left blank.
   const details = await detailsPromise;
-  const { missing, formFields } = buildFormFields(details ? details.questions : null, value.answers, band, value.phone);
+  let questions = details ? details.questions : null;
+  if (questions && value.direct) {
+    questions = questions.map((q) => (q.name === EBITDA_PROPERTY ? { ...q, required: false } : q));
+  }
+  const { missing, formFields } = buildFormFields(questions, value.answers, band, value.phone);
   if (missing.length) {
     console.info('[book] required answers missing', { calendar, count: missing.length });
     return send(res, 400, {
@@ -328,6 +346,7 @@ export default async function handler(req, res) {
   console.info('[book] booked', {
     status: response.status,
     calendar,
+    direct: value.direct,
     bandSource,
     questionsKnown: !!details,
     timesFromHubSpot: hubspot.start !== undefined,
@@ -340,6 +359,18 @@ export default async function handler(req, res) {
       title: 'Booking cell number not stored: the scheduling page has no phone question',
       signature: `phone_not_stored|${calendar}`,
       fields: { calendar, slug, fix: 'Add an optional "Mobile Phone Number" question to this scheduling page in HubSpot.' },
+    });
+  }
+  // /schedule bookings: flag the contact so suppression list 322 keeps them
+  // out of every nurture email. A failure does not fail the booking, but the
+  // team is told, because that person would otherwise be nurtured.
+  if (value.direct && !(await flagScheduleBooking(token, value.email))) {
+    await sendAlert({
+      title: '/schedule booking not flagged for nurture suppression',
+      signature: 'schedule_flag_failed',
+      fields: {
+        fix: `Set ${SCHEDULE_FLAG_PROPERTY} = true on the contact who just booked through /schedule (the booking at this time on Michael's link), and check the property exists and the service key can write contacts.`,
+      },
     });
   }
   await forwardEvents([{

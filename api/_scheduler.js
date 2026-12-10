@@ -30,6 +30,10 @@
      michael  Michael only, for bands $10M - $20M, $20M+ and $10M+. Default
               michael-chasen/ibo-discussion; env IBO_BOOK_SLUG_MICHAEL
               overrides it.
+     direct   /schedule (route 'direct'): Michael's follow-up page, for second
+              and later meetings. Default: the partnerFollowup slug; env
+              IBO_BOOK_SLUG_DIRECT overrides it. Reported to the page as
+              calendar 'michael'.
      team     The round robin (HubSpot picks Michael Chasen or Darren
               Gleeman), for every other band and for an unknown band. Default
               michael-chasen/discussing-the-ibo; env IBO_BOOK_SLUG_TEAM
@@ -97,10 +101,18 @@ const CONTACT_SEARCH_TIMEOUT_MS = 8000;
    America/New_York), several ranges separated by commas. Env IBO_BLACKOUT
    overrides the default; set it to 'none' (or empty) for no blackout. An
    unparsable value is logged and the default is used.
-   2026-11-30/2026-12-07: Michael and Darren unavailable. REMOVE the default
-   after 7 Dec 2026 (it has no effect once the dates have passed). */
+   A range may end in '@YYYY-MM-DD': it then applies only through that date
+   (inclusive, America/New_York) and is a CAP, a "nothing beyond here is
+   offered yet" rule that switches itself off, so the booking window can start
+   moving again. Caps never make hasMore true; while one is active it also
+   hides HubSpot's hasMore for months wholly after its start.
+   Default (10 Dec 2026): Michael and Darren take calls only Thu 10 Dec, 17-18
+   Dec and from Mon 4 Jan. Closed 11-16 Dec and 19 Dec - 3 Jan; until 4 Jan
+   nothing from 16 Jan on is shown (the 2-week window starting 4 Jan), then the
+   cap ends and the normal rolling window resumes on 5 Jan. REMOVE the default
+   after 5 Jan 2027 (it has no effect once the dates have passed). */
 export const BLACKOUT_TZ = 'America/New_York';
-export const DEFAULT_BLACKOUT = '2026-11-30/2026-12-07';
+export const DEFAULT_BLACKOUT = '2026-12-11/2026-12-16,2026-12-19/2027-01-03,2027-01-16/2027-12-31@2027-01-04';
 
 function tzOffsetMs(ms, timeZone) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -125,15 +137,22 @@ export function parseBlackouts(text, timeZone = BLACKOUT_TZ) {
   if (!raw || raw.toLowerCase() === 'none') return [];
   const out = [];
   for (const part of raw.split(',')) {
-    const m = /^\s*(\d{4})-(\d{2})-(\d{2})\s*\/\s*(\d{4})-(\d{2})-(\d{2})\s*$/.exec(part);
+    const m = /^\s*(\d{4})-(\d{2})-(\d{2})\s*\/\s*(\d{4})-(\d{2})-(\d{2})\s*(?:@\s*(\d{4})-(\d{2})-(\d{2})\s*)?$/.exec(part);
     if (!m) return null;
-    const [y1, m1, d1, y2, m2, d2] = m.slice(1).map(Number);
+    const [y1, m1, d1, y2, m2, d2] = m.slice(1, 7).map(Number);
+    const hasUntil = m[7] !== undefined;
+    const [y3, m3, d3] = hasUntil ? m.slice(7, 10).map(Number) : [0, 0, 0];
     const start = startOfDayMs(y1, m1, d1, timeZone);
     const end = startOfDayMs(y2, m2, d2 + 1, timeZone);
     const real = (y, mo, d) => mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(Date.UTC(y, mo, 0)).getUTCDate();
-    if (!real(y1, m1, d1) || !real(y2, m2, d2)) return null;
+    if (!real(y1, m1, d1) || !real(y2, m2, d2) || (hasUntil && !real(y3, m3, d3))) return null;
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
-    out.push({ start, end });
+    const range = { start, end };
+    if (hasUntil) {
+      range.until = startOfDayMs(y3, m3, d3 + 1, timeZone);
+      if (!Number.isFinite(range.until)) return null;
+    }
+    out.push(range);
   }
   return out;
 }
@@ -150,16 +169,28 @@ function loadBlackouts() {
 
 export const BLACKOUTS = loadBlackouts();
 
-export function inBlackout(start, blackouts = BLACKOUTS) {
-  return blackouts.some((b) => start >= b.start && start < b.end);
+// A range with an `until` (a cap) only applies while now is before it.
+const activeAt = (b, now) => b.until === undefined || now < b.until;
+
+export function inBlackout(start, blackouts = BLACKOUTS, now = Date.now()) {
+  return blackouts.some((b) => activeAt(b, now) && start >= b.start && start < b.end);
 }
 
-// True when a blackout that has not ended yet finishes in or after the month
-// being asked for, so a month that looks empty may still be followed by days
-// that are open. HubSpot's hasMore cannot know about a blackout we apply.
+// True when a blackout (not a cap) that has not ended yet finishes in a LATER
+// month than the one being asked for, so a month that looks empty is still
+// followed by days that are open and the picker should move on. HubSpot's
+// hasMore cannot know about a blackout we apply.
 export function blackoutImpliesMore(now, timezone, monthOffset, blackouts = BLACKOUTS) {
   const requested = monthIndex(now, timezone) + monthOffset;
-  return blackouts.some((b) => b.end > now && monthIndex(b.end - 1, timezone) >= requested);
+  return blackouts.some((b) => b.until === undefined && b.end > now && monthIndex(b.end - 1, timezone) > requested);
+}
+
+// True when an active cap starts before the end of the month asked for, so
+// nothing after this month is offered and HubSpot's hasMore must be ignored.
+export function capEndsMonth(now, timezone, monthOffset, blackouts = BLACKOUTS) {
+  const idx = monthIndex(now, timezone) + monthOffset;
+  const nextMonthStart = startOfDayMs(Math.floor(idx / 12), (idx % 12) + 2, 1, timezone);
+  return blackouts.some((b) => b.until !== undefined && now < b.until && b.start <= nextMonthStart);
 }
 
 export const LINKS = {
@@ -170,6 +201,11 @@ export const LINKS = {
   michael: { slug: process.env.IBO_BOOK_SLUG_MICHAEL || 'michael-chasen/ibo-discussion' },
   team: { slug: process.env.IBO_BOOK_SLUG_TEAM || 'michael-chasen/discussing-the-ibo' },
 };
+// /schedule (route 'direct'): the link Michael sends for second and later
+// meetings, so it books his follow-up page ("Follow-up re: Independent
+// Buyout (IBO) Meeting", no first-call prep text). Env IBO_BOOK_SLUG_DIRECT
+// overrides it.
+LINKS.direct = { slug: process.env.IBO_BOOK_SLUG_DIRECT || LINKS.partnerFollowup.slug };
 
 // EBITDA bands. The contact property
 // what_is_your_approximate_annual_ebitda_profit has nine options (verified
@@ -233,7 +269,7 @@ export function extractSlots(data, now = Date.now(), options = {}) {
     const end = Number(a.endMillisUtc);
     if (!isMs(start) || !isMs(end) || end <= start || start <= now || seen.has(start)) continue;
     if (halfHourOnly && start % HALF_HOUR_MS !== 0) continue;
-    if (inBlackout(start, blackouts)) continue;
+    if (inBlackout(start, blackouts, now)) continue;
     seen.add(start);
     slots.push({ start, end });
   }
@@ -264,7 +300,8 @@ export async function fetchAvailability(token, timezone, monthOffset, options = 
   const blackouts = options && Array.isArray(options.blackouts) ? options.blackouts : BLACKOUTS;
   return {
     slots: extractSlots(data, now, { halfHourOnly: !!(options && options.halfHourOnly), blackouts }),
-    hasMore: !!(data && data.linkAvailability && data.linkAvailability.hasMore) ||
+    hasMore: (!!(data && data.linkAvailability && data.linkAvailability.hasMore) &&
+      !capEndsMonth(now, timezone, monthOffset, blackouts)) ||
       blackoutImpliesMore(now, timezone, monthOffset, blackouts),
   };
 }
@@ -408,6 +445,36 @@ export async function findContactBand(token, email) {
   } catch (err) {
     console.warn('[scheduler] contact band lookup failed', { status: null, timedOut: isTimeout(err) });
     return null;
+  }
+}
+
+/* ---- /schedule booking flag ----
+   Everyone booked through /schedule (route 'direct') gets this contact
+   property set to true. The active list 322 "Suppression - partner schedule"
+   includes it, so they never receive nurture email. Upsert by email, so it
+   works whether or not HubSpot has created the contact yet. Needs the
+   contacts write scope. Returns true on success; never throws. */
+export const SCHEDULE_FLAG_PROPERTY = 'ibo_booked_via_schedule';
+export const CONTACT_UPSERT_URL = 'https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert';
+
+export async function flagScheduleBooking(token, email) {
+  try {
+    const response = await globalThis.fetch(CONTACT_UPSERT_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        inputs: [{ idProperty: 'email', id: email, properties: { [SCHEDULE_FLAG_PROPERTY]: 'true' } }],
+      }),
+      signal: AbortSignal.timeout(CONTACT_SEARCH_TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      console.warn('[scheduler] schedule flag failed', { status: response.status });
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn('[scheduler] schedule flag failed', { status: null, timedOut: isTimeout(err) });
+    return false;
   }
 }
 
