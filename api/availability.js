@@ -48,6 +48,12 @@
                   /api/book, so both endpoints read the same link and the
                   booking re-check cannot 409 for routing reasons. An invalid
                   email is ignored. Without email, routing uses `band` only.
+     route        'direct' (from /schedule, the link Michael sends to people
+                  he has already qualified): always Michael Chasen's own
+                  link ('michael'), whatever the band, and the EBITDA
+                  question is left out of `questions` so it is never asked
+                  (/api/book fills it from the contact's stored band when
+                  there is one). Any other value is ignored.
 
    The slugs (LINKS, with env overrides IBO_BOOK_SLUG_MICHAEL and
    IBO_BOOK_SLUG_TEAM), the routing (linkForBand) and the HubSpot calls live
@@ -64,7 +70,7 @@
    ========================================================================== */
 
 import {
-  fetchAvailability, fetchLinkDetails, findContactBand, cleanEmail, isValidTimeZone, isTimeout, linkForBand, LINKS, EBITDA_BANDS,
+  fetchAvailability, fetchLinkDetails, findContactBand, cleanEmail, isValidTimeZone, isTimeout, linkForBand, LINKS, EBITDA_BANDS, EBITDA_PROPERTY,
   MAX_MONTH_OFFSET, send, queryParam,
 } from './_scheduler.js';
 import { requirePhone } from './_events.js';
@@ -94,6 +100,7 @@ export default async function handler(req, res) {
 
   const rawBand = queryParam(req, 'band');
   const urlBand = EBITDA_BANDS.includes(rawBand) ? rawBand : null;
+  const direct = queryParam(req, 'route') === 'direct';
   const rawEmail = queryParam(req, 'email');
   const email = rawEmail ? cleanEmail(rawEmail) : null; // invalid -> ignored
 
@@ -107,7 +114,7 @@ export default async function handler(req, res) {
   const contactBand = email ? await findContactBand(token, email) : null;
   const band = contactBand || urlBand || null;
   const bandSource = contactBand ? 'contact' : urlBand ? 'request' : 'none';
-  const calendar = linkForBand(band);
+  const calendar = direct ? 'michael' : linkForBand(band);
   const slug = LINKS[calendar].slug;
 
   // Link details are a nice-to-have: their failure never fails the response.
@@ -126,8 +133,8 @@ export default async function handler(req, res) {
       detailsPromise,
     ]);
     const body = {
-      timezone, monthOffset, calendar, band, bandSource, slots, hasMore,
-      questions: details ? details.questions : [],
+      timezone, monthOffset, calendar, direct, band, bandSource, slots, hasMore,
+      questions: details ? details.questions.filter((q) => !(direct && q.name === EBITDA_PROPERTY)) : [],
       increment: details ? details.startTimeIncrementMinutes : null,
       requirePhone: requirePhone(),
     };

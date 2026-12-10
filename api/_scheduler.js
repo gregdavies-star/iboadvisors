@@ -411,6 +411,36 @@ export async function findContactBand(token, email) {
   }
 }
 
+/* ---- /schedule booking flag ----
+   Everyone booked through /schedule (route 'direct') gets this contact
+   property set to true. The active list 322 "Suppression - partner schedule"
+   includes it, so they never receive nurture email. Upsert by email, so it
+   works whether or not HubSpot has created the contact yet. Needs the
+   contacts write scope. Returns true on success; never throws. */
+export const SCHEDULE_FLAG_PROPERTY = 'ibo_booked_via_schedule';
+export const CONTACT_UPSERT_URL = 'https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert';
+
+export async function flagScheduleBooking(token, email) {
+  try {
+    const response = await globalThis.fetch(CONTACT_UPSERT_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        inputs: [{ idProperty: 'email', id: email, properties: { [SCHEDULE_FLAG_PROPERTY]: 'true' } }],
+      }),
+      signal: AbortSignal.timeout(CONTACT_SEARCH_TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      console.warn('[scheduler] schedule flag failed', { status: response.status });
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn('[scheduler] schedule flag failed', { status: null, timedOut: isTimeout(err) });
+    return false;
+  }
+}
+
 /* ---- HubSpot booking response ---- */
 
 function toMs(value) {

@@ -49,17 +49,17 @@ const browser = await chromium.launch();
 
 async function scenario(name, opts, fn) {
   const page = await browser.newPage({ timezoneId: 'America/New_York' });
-  const state = { bookBodies: [], events: [], bookResponses: [...(opts.bookResponses || [])] };
+  const state = { bookBodies: [], events: [], availUrls: [], bookResponses: [...(opts.bookResponses || [])] };
   // Only our own origin: analytics and fonts are irrelevant here.
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-  await page.route('**/api/availability*', (r) => r.fulfill({
+  await page.route('**/api/availability*', (r) => (state.availUrls.push(r.request().url()), r.fulfill({
     contentType: 'application/json',
     body: JSON.stringify({
       timezone: 'America/New_York', monthOffset: 0, calendar: opts.calendar || 'michael', band: '$10M+', bandSource: 'request',
       slots: [{ start: slotStart, end: slotStart + HALF }], hasMore: false, questions: opts.questions || [], increment: 15,
       requirePhone: opts.requirePhone !== false,
     }),
-  }));
+  })));
   await page.route('**/api/book-event', (r) => { state.events.push(JSON.parse(r.request().postData())); return r.fulfill({ status: 204, body: '' }); });
   await page.route('**/api/book', (r) => {
     const body = JSON.parse(r.request().postData());
@@ -232,6 +232,76 @@ await scenario('phone step at phone width: no horizontal scroll', { query: KNOWN
   assert.ok(overflow <= 0, `horizontal overflow ${overflow}px`);
   await page.screenshot({ path: process.env.BOOK_UI_SHOT || '/dev/null' }).catch(() => {});
 });
+
+await scenario('/book from /schedule (route=direct): route sent to both endpoints', {
+  query: '?firstName=Pat&lastName=Owner&email=pat%40example.com&phone=2125550100&src=schedule&route=direct',
+}, async (page, state) => {
+  assert.ok(state.availUrls.length && state.availUrls.every((u) => u.includes('route=direct')));
+  assert.ok(state.availUrls.every((u) => !u.includes('band=')), 'no band');
+  await pickSlot(page);
+  await page.click('#book-confirm');
+  await page.locator('#book-state-confirmed').waitFor({ state: 'visible' });
+  assert.equal(state.bookBodies[0].route, 'direct');
+  assert.equal(state.bookBodies[0].band, undefined);
+});
+await scenario('plain /book never sends route', { query: KNOWN }, async (page, state) => {
+  assert.ok(state.availUrls.every((u) => !u.includes('route=')));
+  await pickSlot(page);
+  await page.click('#book-confirm');
+  await page.fill('#book-phone', '2125550100');
+  await page.click('#book-confirm');
+  await page.locator('#book-state-confirmed').waitFor({ state: 'visible' });
+  assert.equal(state.bookBodies[0].route, undefined);
+});
+
+// ---- /schedule: name, email, optional phone, then /book?route=direct ----
+log('\n/schedule (browser)');
+for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['phone width', { width: 375, height: 800 }]]) {
+  const page = await browser.newPage({ viewport });
+  const submissions = [];
+  try {
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+    await page.route('https://api.hsforms.com/**', (r) => {
+      submissions.push({ url: r.request().url(), body: JSON.parse(r.request().postData()) });
+      return r.fulfill({ contentType: 'application/json', body: '{}' });
+    });
+    await page.route('**/api/**', (r) => r.fulfill({ status: 204, body: '' }));
+    await page.goto(`${ORIGIN}/schedule/`);
+    assert.equal(await page.locator('input[type=radio], select').count(), 0, 'no role or EBITDA question');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(overflow <= 0, `horizontal overflow ${overflow}px`);
+    await page.click('#sc-submit');
+    assert.match(await page.textContent('#sc-form-error'), /required/);
+    assert.equal(submissions.length, 0);
+    await page.fill('#sc-fullName', 'Pat Q. Owner');
+    await page.fill('#sc-email', 'pat@example.com');
+    await page.fill('#sc-cellNumber', '(212) 555-0100');
+    await Promise.all([page.waitForURL(/\/book\?/), page.click('#sc-submit')]);
+    assert.equal(submissions.length, 1);
+    assert.match(submissions[0].url, /245308986\/ec6307ff-aa5a-4e75-b423-11846eab6ad7$/);
+    const f = Object.fromEntries(submissions[0].body.fields.map((x) => [x.name, x.value]));
+    assert.equal(f.firstname, 'Pat');
+    assert.equal(f.lastname, 'Owner');
+    assert.equal(f.email, 'pat@example.com');
+    assert.equal(f.phone, '(212) 555-0100');
+    assert.equal(f.role, undefined);
+    assert.equal(f.what_is_your_approximate_annual_ebitda_profit, undefined);
+    assert.equal(f.ibo_qualified, undefined);
+    const u = new URL(page.url());
+    assert.equal(u.searchParams.get('route'), 'direct');
+    assert.equal(u.searchParams.get('src'), 'schedule');
+    assert.equal(u.searchParams.get('email'), 'pat@example.com');
+    assert.equal(u.searchParams.get('phone'), '(212) 555-0100');
+    assert.equal(u.searchParams.get('ebitda'), null);
+    passed++;
+    log(`  ok  /schedule submits and hands off to /book (${name})`);
+  } catch (err) {
+    failures.push(`/schedule ${name}`);
+    log(`  FAIL /schedule ${name}\n       ${err && err.stack ? err.stack.split('\n').slice(0, 4).join('\n       ') : err}`);
+  } finally {
+    await page.close();
+  }
+}
 
 await browser.close();
 server.close();

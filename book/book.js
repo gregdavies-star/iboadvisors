@@ -43,7 +43,8 @@
    submitted to HubSpot as what_is_your_approximate_annual_ebitda_profit,
    sent to both endpoints as `band`; it answers the EBITDA question when it
    is one of that question's options); src (modal, ibo-exit, calculator,
-   pdf, email; else direct) for tracking.
+   pdf, email, schedule; else direct) for tracking; route=direct (set by
+   /schedule) books Michael's own link without the EBITDA question.
 
    Availability is asked for with the visitor's email once it is known, so
    the server can route on the band stored on their HubSpot contact. A new
@@ -213,6 +214,13 @@
     return 'direct';
   }
   var SRC = entrySource();
+
+  // route=direct: opened from /schedule, the link Michael sends to people he
+  // has already qualified. The server then always books Michael's own link
+  // and never asks the EBITDA question (it leaves it out of `questions`).
+  var DIRECT = (function () {
+    try { return new URLSearchParams(window.location.search).get('route') === 'direct'; } catch (e) { return false; }
+  })();
 
   /* ------------------------------------------------------------------
      Session storage (a reload after booking shows the confirmation again)
@@ -1273,7 +1281,8 @@
     showStatus('loading', 'Loading open times&hellip;');
     var url = AVAILABILITY_URL + '?timezone=' + encodeURIComponent(picker.tz) + '&monthOffset=' + offset +
       (band ? '&band=' + encodeURIComponent(band) : '') +
-      (email ? '&email=' + encodeURIComponent(email) : '');
+      (email ? '&email=' + encodeURIComponent(email) : '') +
+      (DIRECT ? '&route=direct' : '');
     fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' })
       .then(function (res) {
         return res.json().catch(function () { return null; }).then(function (data) {
@@ -1614,6 +1623,7 @@
       email: details.email
     };
     if (band) body.band = band;
+    if (DIRECT) body.route = 'direct';
     if (validCell(details.phone)) body.phone = details.phone;
     body.sid = SID;
     if (Object.keys(answers).length) body.answers = answers;

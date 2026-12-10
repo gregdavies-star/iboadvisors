@@ -58,6 +58,7 @@ function useFetch(routes) {
 }
 const isContactSearch = (u) => u.includes('/crm/v3/objects/contacts/search');
 const isAvailability = (u) => u.includes('/availability-page/');
+const isUpsert = (u) => u === sched.CONTACT_UPSERT_URL;
 const isBookPost = (u, i) => (i.method === 'POST') && u.startsWith(sched.SCHEDULER_BASE + '?');
 // Link details: HubSpot answers 400 without ?timezone=, and so does this fake.
 const isDetails = (u, i) => (i.method || 'GET') === 'GET' && u.startsWith(sched.SCHEDULER_BASE + '/') && !isAvailability(u);
@@ -555,6 +556,92 @@ await test('availability handler: lookup failure falls back to the URL band', as
   assert.equal(res.json.band, '$10M - $20M');
   assert.equal(res.json.bandSource, 'request');
   assert.ok(calls.some((c) => isContactSearch(c.url)));
+});
+
+// ---- route=direct (/schedule) ----
+await test('book.validate: route accepts direct or empty, rejects anything else', () => {
+  assert.equal(book.validate({ ...goodBody(), route: 'direct' }, now).value.direct, true);
+  assert.equal(book.validate(goodBody(), now).value.direct, false);
+  assert.ok(book.validate({ ...goodBody(), route: 'team' }, now).errors.length);
+});
+await test('availability handler: route=direct reads michael with no band and drops the EBITDA question', async () => {
+  useFetch([
+    [isAvailability, () => jsonResponse(200, availabilityBody([base]))],
+    [isDetails, detailsResponse(200, DETAILS)],
+  ]);
+  const res = fakeRes();
+  await availability.default({ method: 'GET', url: '/api/availability?route=direct' }, res);
+  assert.equal(res.statusCode, 200, res.raw);
+  assert.equal(res.json.calendar, 'michael');
+  assert.equal(res.json.band, null);
+  assert.ok(!res.json.questions.some((q) => q.name === EBITDA_PROPERTY));
+  assert.equal(res.json.questions.length, 3);
+  assert.ok(calls.every((c) => c.url.includes(encodeURIComponent(LINKS.michael.slug))));
+  // a small band does not move route=direct off Michael's link
+  const res2 = fakeRes();
+  await availability.default({ method: 'GET', url: '/api/availability?route=direct&band=%240%20-%20%243M' }, res2);
+  assert.equal(res2.json.calendar, 'michael');
+  // any other route value is ignored
+  const res3 = fakeRes();
+  await availability.default({ method: 'GET', url: '/api/availability?route=michael' }, res3);
+  assert.equal(res3.json.calendar, 'team');
+});
+await test('book handler: route=direct books michael without an EBITDA answer', async () => {
+  useFetch([
+    [isContactSearch, () => jsonResponse(403, {})],
+    [isAvailability, () => jsonResponse(200, availabilityBody([base]))],
+    [isDetails, detailsResponse(200, DETAILS)],
+    [isBookPost, () => jsonResponse(200, { postResponse: { organizer: { email: 'michael@iboadvisors.com' } } })],
+    [isUpsert, () => jsonResponse(200, { results: [] })],
+  ]);
+  const b = goodBody(); delete b.band; b.route = 'direct';
+  const res = fakeRes();
+  await book.default(fakeReq(b), res);
+  assert.equal(res.statusCode, 200, res.raw);
+  assert.equal(res.json.calendar, 'michael');
+  const post = calls.find((c) => isBookPost(c.url, { method: c.method }));
+  assert.equal(post.body.slug, LINKS.michael.slug);
+  assert.ok(!post.body.formFields.some((f) => f.name === EBITDA_PROPERTY));
+  // flagged for nurture suppression (list 322), after the booking
+  const up = calls.find((c) => isUpsert(c.url));
+  assert.deepEqual(up.body, { inputs: [{ idProperty: 'email', id: 'jane@example.com', properties: { [sched.SCHEDULE_FLAG_PROPERTY]: 'true' } }] });
+  assert.ok(calls.indexOf(up) > calls.indexOf(post));
+});
+await test('book handler: route=direct fills EBITDA from the stored contact band', async () => {
+  useFetch([
+    [isContactSearch, () => jsonResponse(200, { results: [{ properties: { [EBITDA_PROPERTY]: '$5M - $10M' } }] })],
+    [isAvailability, () => jsonResponse(200, availabilityBody([base]))],
+    [isDetails, detailsResponse(200, DETAILS)],
+    [isBookPost, () => jsonResponse(200, { postResponse: { organizer: { email: 'michael@iboadvisors.com' } } })],
+    [isUpsert, () => jsonResponse(200, { results: [] })],
+  ]);
+  const b = goodBody(); delete b.band; b.route = 'direct';
+  const res = fakeRes();
+  await book.default(fakeReq(b), res);
+  assert.equal(res.statusCode, 200, res.raw);
+  assert.equal(res.json.calendar, 'michael');
+  const post = calls.find((c) => c.method === 'POST' && !isContactSearch(c.url));
+  assert.equal(post.body.slug, LINKS.michael.slug);
+  assert.deepEqual(post.body.formFields.find((f) => f.name === EBITDA_PROPERTY), { name: EBITDA_PROPERTY, value: '$5M - $10M' });
+});
+
+await test('book handler: a failed /schedule flag still confirms the booking; /book bookings are never flagged', async () => {
+  useFetch([
+    [isContactSearch, () => jsonResponse(403, {})],
+    [isAvailability, () => jsonResponse(200, availabilityBody([base]))],
+    [isDetails, detailsResponse(200, DETAILS)],
+    [isBookPost, () => jsonResponse(200, { postResponse: { organizer: { email: 'michael@iboadvisors.com' } } })],
+    [isUpsert, () => jsonResponse(403, {})],
+  ]);
+  const b = goodBody(); delete b.band; b.route = 'direct';
+  const res = fakeRes();
+  await book.default(fakeReq(b), res);
+  assert.equal(res.statusCode, 200, res.raw);
+  assert.ok(calls.some((c) => isUpsert(c.url)));
+  const res2 = fakeRes();
+  await book.default(fakeReq(goodBody()), res2);
+  assert.equal(res2.statusCode, 200, res2.raw);
+  assert.equal(calls.filter((c) => isUpsert(c.url)).length, 1);
 });
 
 globalThis.fetch = realFetch;
