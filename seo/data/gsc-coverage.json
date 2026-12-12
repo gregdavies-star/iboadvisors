@@ -1,5 +1,5 @@
 {
-  "inspectedAt": "2026-12-11T04:05:52.323Z",
+  "inspectedAt": "2026-12-12T03:58:34.683Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
@@ -122,7 +122,7 @@
       "url": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-11-28T13:07:36Z",
+      "lastCrawlTime": "2026-12-06T02:54:40Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"

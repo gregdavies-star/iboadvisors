@@ -1,362 +1,362 @@
 {
   "property": "sc-domain:iboadvisors.com",
-  "pulledAt": "2026-12-11T04:01:34.321Z",
+  "pulledAt": "2026-12-12T03:54:20.273Z",
   "window": {
     "days": 28,
     "current": [
-      "2026-11-11",
-      "2026-12-08"
+      "2026-11-12",
+      "2026-12-09"
     ],
     "previous": [
-      "2026-10-14",
-      "2026-11-10"
+      "2026-10-15",
+      "2026-11-11"
     ]
   },
   "totals": {
     "current": {
-      "clicks": 116,
-      "impressions": 14892,
+      "clicks": 118,
+      "impressions": 15199,
       "ctr": 0.0078,
-      "position": 10.2
+      "position": 10.3
     },
     "previous": {
-      "clicks": 82,
-      "impressions": 6331,
-      "ctr": 0.013,
-      "position": 10.7
+      "clicks": 79,
+      "impressions": 6634,
+      "ctr": 0.0119,
+      "position": 10.6
     }
   },
   "pages": [
     {
       "clicks": 34,
-      "impressions": 685,
-      "ctr": 0.0496,
-      "position": 10,
+      "impressions": 718,
+      "ctr": 0.0474,
+      "position": 10.2,
       "page": "https://www.iboadvisors.com/",
       "prev": {
-        "clicks": 38,
-        "impressions": 638,
-        "ctr": 0.0596,
-        "position": 7.7
+        "clicks": 33,
+        "impressions": 614,
+        "ctr": 0.0537,
+        "position": 7.9
       }
     },
     {
-      "clicks": 17,
-      "impressions": 1634,
-      "ctr": 0.0104,
+      "clicks": 18,
+      "impressions": 1719,
+      "ctr": 0.0105,
       "position": 6.4,
       "page": "https://www.iboadvisors.com/blog/what-happens-after-private-equity-buys-your-company",
       "prev": {
-        "clicks": 6,
-        "impressions": 306,
-        "ctr": 0.0196,
-        "position": 7.4
+        "clicks": 7,
+        "impressions": 353,
+        "ctr": 0.0198,
+        "position": 7.3
       }
     },
     {
-      "clicks": 15,
-      "impressions": 1504,
-      "ctr": 0.01,
-      "position": 8.5,
+      "clicks": 16,
+      "impressions": 1563,
+      "ctr": 0.0102,
+      "position": 8.6,
       "page": "https://www.iboadvisors.com/business-valuation-calculator",
       "prev": {
         "clicks": 0,
-        "impressions": 432,
+        "impressions": 467,
         "ctr": 0,
-        "position": 10
+        "position": 9.6
       }
     },
     {
       "clicks": 10,
-      "impressions": 2864,
-      "ctr": 0.0035,
+      "impressions": 2934,
+      "ctr": 0.0034,
       "position": 9.9,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "prev": {
         "clicks": 11,
-        "impressions": 858,
-        "ctr": 0.0128,
+        "impressions": 914,
+        "ctr": 0.012,
         "position": 8.4
       }
     },
     {
       "clicks": 8,
-      "impressions": 1817,
-      "ctr": 0.0044,
+      "impressions": 1862,
+      "ctr": 0.0043,
       "position": 8.7,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "prev": {
         "clicks": 0,
-        "impressions": 27,
+        "impressions": 67,
         "ctr": 0,
-        "position": 11.7
+        "position": 9.3
       }
     },
     {
       "clicks": 5,
-      "impressions": 304,
-      "ctr": 0.0164,
+      "impressions": 324,
+      "ctr": 0.0154,
       "position": 6.1,
       "page": "https://www.iboadvisors.com/blog/private-equity-management-fees-portfolio-company",
       "prev": {
         "clicks": 0,
-        "impressions": 25,
+        "impressions": 27,
         "ctr": 0,
-        "position": 13.4
+        "position": 12.8
       }
     },
     {
       "clicks": 4,
-      "impressions": 277,
-      "ctr": 0.0144,
-      "position": 11.4,
+      "impressions": 275,
+      "ctr": 0.0145,
+      "position": 11.5,
       "page": "https://www.iboadvisors.com/blog/how-pe-firms-value-a-company",
       "prev": {
         "clicks": 1,
-        "impressions": 106,
-        "ctr": 0.0094,
-        "position": 19.2
+        "impressions": 110,
+        "ctr": 0.0091,
+        "position": 18.3
       }
     },
     {
       "clicks": 3,
-      "impressions": 262,
-      "ctr": 0.0115,
-      "position": 8.9,
+      "impressions": 263,
+      "ctr": 0.0114,
+      "position": 9,
       "page": "https://www.iboadvisors.com/blog/how-private-equity-actually-finances-a-buyout",
       "prev": {
         "clicks": 1,
-        "impressions": 157,
-        "ctr": 0.0064,
-        "position": 8
+        "impressions": 167,
+        "ctr": 0.006,
+        "position": 7.9
       }
     },
     {
       "clicks": 3,
-      "impressions": 158,
-      "ctr": 0.019,
-      "position": 7.2,
+      "impressions": 156,
+      "ctr": 0.0192,
+      "position": 7.3,
       "page": "https://www.iboadvisors.com/blog/selling-to-private-equity-pros-and-cons",
       "prev": {
         "clicks": 1,
-        "impressions": 149,
-        "ctr": 0.0067,
+        "impressions": 153,
+        "ctr": 0.0065,
         "position": 7
       }
     },
     {
       "clicks": 2,
-      "impressions": 510,
+      "impressions": 517,
       "ctr": 0.0039,
       "position": 9,
       "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
       "prev": {
         "clicks": 3,
-        "impressions": 358,
-        "ctr": 0.0084,
-        "position": 7.1
+        "impressions": 372,
+        "ctr": 0.0081,
+        "position": 7.3
       }
     },
     {
       "clicks": 2,
-      "impressions": 91,
-      "ctr": 0.022,
-      "position": 5.6,
+      "impressions": 93,
+      "ctr": 0.0215,
+      "position": 5.5,
       "page": "https://www.iboadvisors.com/blog/minority-pe-stake-board-control-veto-rights",
       "prev": {
         "clicks": 3,
-        "impressions": 91,
-        "ctr": 0.033,
-        "position": 5.4
+        "impressions": 89,
+        "ctr": 0.0337,
+        "position": 5.5
       }
     },
     {
       "clicks": 2,
-      "impressions": 1799,
-      "ctr": 0.0011,
-      "position": 16.3,
-      "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
-      "prev": {
-        "clicks": 2,
-        "impressions": 826,
-        "ctr": 0.0024,
-        "position": 15.8
-      }
-    },
-    {
-      "clicks": 2,
-      "impressions": 248,
-      "ctr": 0.0081,
-      "position": 4.6,
+      "impressions": 223,
+      "ctr": 0.009,
+      "position": 4.7,
       "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
       "prev": {
         "clicks": 0,
-        "impressions": 17,
+        "impressions": 59,
         "ctr": 0,
-        "position": 4.1
+        "position": 4.5
       }
     },
     {
       "clicks": 1,
-      "impressions": 759,
+      "impressions": 762,
       "ctr": 0.0013,
-      "position": 22,
+      "position": 22.9,
       "page": "https://www.iboadvisors.com/blog",
       "prev": {
         "clicks": 1,
-        "impressions": 475,
+        "impressions": 481,
         "ctr": 0.0021,
-        "position": 19.7
+        "position": 19.8
       }
     },
     {
       "clicks": 1,
-      "impressions": 62,
-      "ctr": 0.0161,
-      "position": 8.4,
+      "impressions": 58,
+      "ctr": 0.0172,
+      "position": 8.5,
       "page": "https://www.iboadvisors.com/blog/adjusted-ebitda-add-backs",
       "prev": {
         "clicks": 1,
-        "impressions": 351,
+        "impressions": 355,
         "ctr": 0.0028,
-        "position": 12.4
+        "position": 12.3
       }
     },
     {
       "clicks": 1,
-      "impressions": 16,
-      "ctr": 0.0625,
-      "position": 6.7,
+      "impressions": 119,
+      "ctr": 0.0084,
+      "position": 5.6,
+      "page": "https://www.iboadvisors.com/blog/alternatives-to-selling-to-private-equity",
+      "prev": {
+        "clicks": 1,
+        "impressions": 78,
+        "ctr": 0.0128,
+        "position": 7.7
+      }
+    },
+    {
+      "clicks": 1,
+      "impressions": 15,
+      "ctr": 0.0667,
+      "position": 6.6,
       "page": "https://www.iboadvisors.com/blog/choosing-an-ma-advisory-firm",
       "prev": {
         "clicks": 0,
-        "impressions": 27,
+        "impressions": 28,
         "ctr": 0,
-        "position": 5
+        "position": 5.1
       }
     },
     {
       "clicks": 1,
-      "impressions": 376,
-      "ctr": 0.0027,
-      "position": 8.4,
+      "impressions": 395,
+      "ctr": 0.0025,
+      "position": 8.2,
       "page": "https://www.iboadvisors.com/blog/earnout-in-business-sale",
       "prev": {
         "clicks": 1,
-        "impressions": 157,
-        "ctr": 0.0064,
-        "position": 7
+        "impressions": 161,
+        "ctr": 0.0062,
+        "position": 7.2
       }
     },
     {
       "clicks": 1,
-      "impressions": 74,
-      "ctr": 0.0135,
+      "impressions": 78,
+      "ctr": 0.0128,
       "position": 10.6,
       "page": "https://www.iboadvisors.com/blog/how-to-sell-a-business-to-private-equity",
       "prev": {
         "clicks": 1,
-        "impressions": 54,
-        "ctr": 0.0185,
-        "position": 17.5
+        "impressions": 51,
+        "ctr": 0.0196,
+        "position": 17.1
       }
     },
     {
       "clicks": 1,
-      "impressions": 79,
-      "ctr": 0.0127,
-      "position": 5.8,
+      "impressions": 81,
+      "ctr": 0.0123,
+      "position": 6,
       "page": "https://www.iboadvisors.com/blog/independent-buyout-explained",
       "prev": {
         "clicks": 2,
-        "impressions": 97,
-        "ctr": 0.0206,
-        "position": 5.6
+        "impressions": 100,
+        "ctr": 0.02,
+        "position": 5.5
       }
     },
     {
       "clicks": 1,
       "impressions": 38,
       "ctr": 0.0263,
-      "position": 6,
+      "position": 5.7,
       "page": "https://www.iboadvisors.com/blog/management-buyout-vs-private-equity",
       "prev": {
         "clicks": 1,
-        "impressions": 36,
-        "ctr": 0.0278,
-        "position": 3.9
+        "impressions": 39,
+        "ctr": 0.0256,
+        "position": 4.1
       }
     },
     {
       "clicks": 1,
-      "impressions": 121,
-      "ctr": 0.0083,
-      "position": 6.5,
+      "impressions": 119,
+      "ctr": 0.0084,
+      "position": 6.6,
       "page": "https://www.iboadvisors.com/blog/minority-recapitalization-explained",
       "prev": {
         "clicks": 0,
-        "impressions": 98,
+        "impressions": 94,
         "ctr": 0,
         "position": 5.6
       }
     },
     {
       "clicks": 1,
-      "impressions": 35,
-      "ctr": 0.0286,
-      "position": 4.4,
+      "impressions": 1803,
+      "ctr": 0.0006,
+      "position": 16.6,
+      "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
+      "prev": {
+        "clicks": 3,
+        "impressions": 878,
+        "ctr": 0.0034,
+        "position": 15.7
+      }
+    },
+    {
+      "clicks": 1,
+      "impressions": 33,
+      "ctr": 0.0303,
+      "position": 4.2,
       "page": "https://www.iboadvisors.com/industries/government-contractors",
       "prev": {
         "clicks": 2,
-        "impressions": 29,
-        "ctr": 0.069,
-        "position": 4.7
+        "impressions": 31,
+        "ctr": 0.0645,
+        "position": 5
       }
     },
     {
       "clicks": 0,
-      "impressions": 119,
+      "impressions": 50,
       "ctr": 0,
-      "position": 6.1,
-      "page": "https://www.iboadvisors.com/blog/alternatives-to-selling-to-private-equity",
-      "prev": {
-        "clicks": 1,
-        "impressions": 79,
-        "ctr": 0.0127,
-        "position": 8
-      }
-    },
-    {
-      "clicks": 0,
-      "impressions": 55,
-      "ctr": 0,
-      "position": 7,
+      "position": 7.1,
       "page": "https://www.iboadvisors.com/blog/business-exit-planning-every-option",
       "prev": {
         "clicks": 0,
-        "impressions": 52,
+        "impressions": 56,
         "ctr": 0,
-        "position": 6.8
+        "position": 6.7
       }
     },
     {
       "clicks": 0,
-      "impressions": 85,
+      "impressions": 86,
       "ctr": 0,
-      "position": 5.6,
+      "position": 5.7,
       "page": "https://www.iboadvisors.com/blog/dividend-recapitalization",
       "prev": {
         "clicks": 2,
-        "impressions": 196,
-        "ctr": 0.0102,
-        "position": 13.9
+        "impressions": 198,
+        "ctr": 0.0101,
+        "position": 13.8
       }
     },
     {
       "clicks": 0,
-      "impressions": 26,
+      "impressions": 30,
       "ctr": 0,
-      "position": 16.8,
+      "position": 15.9,
       "page": "https://www.iboadvisors.com/blog/exit-planning-for-business-owners",
       "prev": {
         "clicks": 0,
@@ -367,28 +367,28 @@
     },
     {
       "clicks": 0,
-      "impressions": 549,
+      "impressions": 552,
       "ctr": 0,
-      "position": 8.4,
+      "position": 8.6,
       "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
       "prev": {
         "clicks": 0,
-        "impressions": 340,
+        "impressions": 348,
         "ctr": 0,
-        "position": 4.7
+        "position": 4.8
       }
     },
     {
       "clicks": 0,
-      "impressions": 60,
+      "impressions": 58,
       "ctr": 0,
-      "position": 12,
+      "position": 11.7,
       "page": "https://www.iboadvisors.com/blog/healthcare-services-ma",
       "prev": {
         "clicks": 0,
         "impressions": 22,
         "ctr": 0,
-        "position": 11.1
+        "position": 10.5
       }
     },
     {
@@ -419,13 +419,13 @@
     },
     {
       "clicks": 0,
-      "impressions": 64,
+      "impressions": 63,
       "ctr": 0,
-      "position": 7.9,
+      "position": 7.8,
       "page": "https://www.iboadvisors.com/blog/management-buyout-financing",
       "prev": {
         "clicks": 0,
-        "impressions": 39,
+        "impressions": 40,
         "ctr": 0,
         "position": 8
       }
@@ -472,35 +472,35 @@
       "page": "https://www.iboadvisors.com/blog/rollover-equity-second-bite-explained",
       "prev": {
         "clicks": 0,
-        "impressions": 6,
+        "impressions": 5,
         "ctr": 0,
-        "position": 6.7
+        "position": 6.4
       }
     },
     {
       "clicks": 0,
-      "impressions": 3,
+      "impressions": 1,
       "ctr": 0,
-      "position": 4,
+      "position": 9,
       "page": "https://www.iboadvisors.com/blog/sde-vs-ebitda",
       "prev": {
         "clicks": 0,
-        "impressions": 34,
+        "impressions": 36,
         "ctr": 0,
-        "position": 34.5
+        "position": 32.7
       }
     },
     {
       "clicks": 0,
       "impressions": 13,
       "ctr": 0,
-      "position": 7.1,
+      "position": 6.9,
       "page": "https://www.iboadvisors.com/blog/seller-financing-in-a-business-sale",
       "prev": {
         "clicks": 0,
-        "impressions": 13,
+        "impressions": 14,
         "ctr": 0,
-        "position": 4.2
+        "position": 4.5
       }
     },
     {
@@ -518,42 +518,42 @@
     },
     {
       "clicks": 0,
-      "impressions": 383,
+      "impressions": 388,
       "ctr": 0,
-      "position": 15.2,
+      "position": 15.3,
       "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
       "prev": {
         "clicks": 2,
-        "impressions": 349,
-        "ctr": 0.0057,
-        "position": 15.1
+        "impressions": 347,
+        "ctr": 0.0058,
+        "position": 14.9
       }
     },
     {
       "clicks": 0,
-      "impressions": 17,
+      "impressions": 15,
       "ctr": 0,
-      "position": 13.4,
+      "position": 14.4,
       "page": "https://www.iboadvisors.com/industries/healthcare-services",
       "prev": {
         "clicks": 1,
-        "impressions": 20,
-        "ctr": 0.05,
-        "position": 9.3
+        "impressions": 22,
+        "ctr": 0.0455,
+        "position": 9
       }
     }
   ],
   "queries": [
     {
       "clicks": 17,
-      "impressions": 38,
-      "ctr": 0.4474,
-      "position": 6.2,
+      "impressions": 39,
+      "ctr": 0.4359,
+      "position": 6.1,
       "query": "ibo advisors",
       "prev": {
-        "clicks": 21,
-        "impressions": 38,
-        "ctr": 0.5526,
+        "clicks": 19,
+        "impressions": 32,
+        "ctr": 0.5938,
         "position": 1.1
       }
     },
@@ -572,24 +572,42 @@
     },
     {
       "clicks": 1,
-      "impressions": 68,
-      "ctr": 0.0147,
-      "position": 11.3,
+      "impressions": 19,
+      "ctr": 0.0526,
+      "position": 5.4,
+      "query": "independent buyout",
+      "prev": {
+        "clicks": 1,
+        "impressions": 13,
+        "ctr": 0.0769,
+        "position": 3.7
+      }
+    },
+    {
+      "clicks": 1,
+      "impressions": 67,
+      "ctr": 0.0149,
+      "position": 11.2,
       "query": "restaurant ebitda multiples",
       "prev": {
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 5,
         "ctr": 0,
-        "position": 9
+        "position": 10.4
       }
     },
     {
       "clicks": 1,
       "impressions": 42,
       "ctr": 0.0238,
-      "position": 12.5,
+      "position": 11.8,
       "query": "restaurant valuation ebitda multiple",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 4,
+        "ctr": 0,
+        "position": 18
+      }
     },
     {
       "clicks": 0,
@@ -625,15 +643,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 5.5,
+      "position": 10,
       "query": "a corporation that buys out the stock of competing companies",
       "prev": {
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 3,
         "ctr": 0,
-        "position": 6.5
+        "position": 4.7
       }
     },
     {
@@ -696,10 +714,18 @@
     },
     {
       "clicks": 0,
-      "impressions": 7,
+      "impressions": 8,
       "ctr": 0,
-      "position": 27.4,
+      "position": 27,
       "query": "barclays private bank family business succession planning",
+      "prev": null
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 5,
+      "query": "basic business valuation calculator",
       "prev": null
     },
     {
@@ -733,34 +759,42 @@
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 5,
       "ctr": 0,
-      "position": 19.3,
+      "position": 19.2,
       "query": "blackrock private bank family business succession planning",
       "prev": null
     },
     {
       "clicks": 0,
-      "impressions": 16,
+      "impressions": 17,
       "ctr": 0,
-      "position": 22.5,
+      "position": 22.4,
       "query": "bnp paribas private bank business owner exit planning",
       "prev": null
     },
     {
       "clicks": 0,
-      "impressions": 14,
+      "impressions": 15,
       "ctr": 0,
-      "position": 22.2,
+      "position": 22.4,
       "query": "bnp paribas private bank family business ownership transition",
       "prev": null
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 13,
       "ctr": 0,
-      "position": 22,
+      "position": 21.9,
       "query": "bnp paribas private bank family business succession planning",
+      "prev": null
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 69,
+      "query": "boi advisory services",
       "prev": null
     },
     {
@@ -789,15 +823,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 7,
+      "impressions": 5,
       "ctr": 0,
-      "position": 22,
+      "position": 20.6,
       "query": "business buyout",
       "prev": {
         "clicks": 0,
-        "impressions": 14,
+        "impressions": 16,
         "ctr": 0,
-        "position": 28.4
+        "position": 28
       }
     },
     {
@@ -881,15 +915,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 7,
+      "impressions": 9,
       "ctr": 0,
-      "position": 7.6,
+      "position": 8,
       "query": "business valuation quote",
       "prev": null
     },
     {
       "clicks": 0,
-      "impressions": 20,
+      "impressions": 21,
       "ctr": 0,
       "position": 9.7,
       "query": "buy out",
@@ -1097,9 +1131,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 127,
+      "impressions": 133,
       "ctr": 0,
-      "position": 9,
+      "position": 9.3,
       "query": "buyout",
       "prev": {
         "clicks": 0,
@@ -1110,15 +1144,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 118,
+      "impressions": 116,
       "ctr": 0,
       "position": 16.4,
       "query": "buyout companies",
       "prev": {
         "clicks": 0,
-        "impressions": 41,
+        "impressions": 46,
         "ctr": 0,
-        "position": 22.7
+        "position": 21.9
       }
     },
     {
@@ -1155,9 +1189,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 38,
+      "impressions": 39,
       "ctr": 0,
-      "position": 15.8,
+      "position": 15.9,
       "query": "buyout equity",
       "prev": {
         "clicks": 0,
@@ -1168,9 +1202,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 7,
       "ctr": 0,
-      "position": 16,
+      "position": 15.3,
       "query": "buyout example",
       "prev": {
         "clicks": 0,
@@ -1202,9 +1236,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 41,
+      "impressions": 45,
       "ctr": 0,
-      "position": 29,
+      "position": 29.2,
       "query": "buyout fund",
       "prev": {
         "clicks": 0,
@@ -1231,9 +1265,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 20,
+      "impressions": 24,
       "ctr": 0,
-      "position": 27,
+      "position": 27.3,
       "query": "buyout funds",
       "prev": {
         "clicks": 0,
@@ -1281,7 +1315,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 20,
+      "impressions": 22,
       "ctr": 0,
       "position": 14.2,
       "query": "buyout investment",
@@ -1400,15 +1434,23 @@
     },
     {
       "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 9,
+      "query": "buyout price",
+      "prev": null
+    },
+    {
+      "clicks": 0,
       "impressions": 336,
       "ctr": 0,
-      "position": 33.5,
+      "position": 33.4,
       "query": "buyout private equity",
       "prev": {
         "clicks": 0,
-        "impressions": 83,
+        "impressions": 88,
         "ctr": 0,
-        "position": 42.7
+        "position": 42.5
       }
     },
     {
@@ -1450,11 +1492,16 @@
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 4,
       "ctr": 0,
-      "position": 40.2,
+      "position": 34,
       "query": "buyout strategy private equity",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 65
+      }
     },
     {
       "clicks": 0,
@@ -1487,9 +1534,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 8,
+      "impressions": 9,
       "ctr": 0,
-      "position": 9.1,
+      "position": 10.7,
       "query": "buyout transactions",
       "prev": {
         "clicks": 0,
@@ -1537,15 +1584,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 265,
+      "impressions": 269,
       "ctr": 0,
-      "position": 10.5,
+      "position": 10.4,
       "query": "buyouts",
       "prev": {
         "clicks": 0,
-        "impressions": 5,
+        "impressions": 7,
         "ctr": 0,
-        "position": 26.8
+        "position": 25.9
       }
     },
     {
@@ -1571,9 +1618,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 14,
       "ctr": 0,
-      "position": 7.7,
+      "position": 7.6,
       "query": "buys out",
       "prev": null
     },
@@ -1592,9 +1639,17 @@
     },
     {
       "clicks": 0,
-      "impressions": 7,
+      "impressions": 1,
       "ctr": 0,
-      "position": 9.4,
+      "position": 11,
+      "query": "byeout",
+      "prev": null
+    },
+    {
+      "clicks": 0,
+      "impressions": 9,
+      "ctr": 0,
+      "position": 9.6,
       "query": "byout",
       "prev": null
     },
@@ -1608,9 +1663,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 5,
       "ctr": 0,
-      "position": 7.3,
+      "position": 7.6,
       "query": "cash buyout",
       "prev": {
         "clicks": 0,
@@ -1621,7 +1676,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 6,
       "ctr": 0,
       "position": 9.2,
       "query": "cash buyout meaning",
@@ -1655,9 +1710,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 13,
       "ctr": 0,
-      "position": 58.8,
+      "position": 82.3,
       "query": "closed block acquisition",
       "prev": null
     },
@@ -1700,20 +1755,20 @@
     },
     {
       "clicks": 0,
-      "impressions": 17,
+      "impressions": 16,
       "ctr": 0,
-      "position": 12.5,
+      "position": 10.3,
       "query": "company buyouts",
       "prev": {
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "ctr": 0,
-        "position": 19
+        "position": 34
       }
     },
     {
       "clicks": 0,
-      "impressions": 52,
+      "impressions": 55,
       "ctr": 0,
       "position": 7.5,
       "query": "company private equity acquired by portfolio company",
@@ -1782,21 +1837,21 @@
     },
     {
       "clicks": 0,
-      "impressions": 13,
+      "impressions": 15,
       "ctr": 0,
-      "position": 6.5,
+      "position": 6.3,
       "query": "corporate buyout",
       "prev": null
     },
     {
       "clicks": 0,
-      "impressions": 54,
+      "impressions": 53,
       "ctr": 0,
       "position": 23.1,
       "query": "corporate buyouts",
       "prev": {
         "clicks": 0,
-        "impressions": 44,
+        "impressions": 45,
         "ctr": 0,
         "position": 20.7
       }
@@ -1832,7 +1887,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 7,
       "ctr": 0,
       "position": 12,
       "query": "debt buyout",
@@ -1840,9 +1895,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 11,
+      "impressions": 12,
       "ctr": 0,
-      "position": 19.5,
+      "position": 19.3,
       "query": "debt provider for $3m+ revenue companies",
       "prev": {
         "clicks": 0,
@@ -1887,14 +1942,6 @@
         "ctr": 0,
         "position": 69
       }
-    },
-    {
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 25,
-      "query": "earn out business sale",
-      "prev": null
     },
     {
       "clicks": 0,
@@ -1969,7 +2016,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 40,
+      "impressions": 41,
       "ctr": 0,
       "position": 13.4,
       "query": "ebitda for restaurants",
@@ -1979,18 +2026,18 @@
       "clicks": 0,
       "impressions": 27,
       "ctr": 0,
-      "position": 8.9,
+      "position": 9,
       "query": "ebitda multiple by industry 2022",
       "prev": {
         "clicks": 0,
-        "impressions": 20,
+        "impressions": 21,
         "ctr": 0,
-        "position": 8.6
+        "position": 8.5
       }
     },
     {
       "clicks": 0,
-      "impressions": 79,
+      "impressions": 83,
       "ctr": 0,
       "position": 8,
       "query": "ebitda multiple for restaurants",
@@ -2011,41 +2058,41 @@
     },
     {
       "clicks": 0,
-      "impressions": 24,
+      "impressions": 23,
       "ctr": 0,
       "position": 7.3,
       "query": "ebitda multiples by industry 2019",
       "prev": {
         "clicks": 0,
-        "impressions": 18,
+        "impressions": 19,
         "ctr": 0,
         "position": 9
       }
     },
     {
       "clicks": 0,
-      "impressions": 24,
+      "impressions": 23,
       "ctr": 0,
-      "position": 8,
+      "position": 8.2,
       "query": "ebitda multiples by industry 2020",
       "prev": {
         "clicks": 0,
-        "impressions": 17,
+        "impressions": 18,
         "ctr": 0,
         "position": 5.9
       }
     },
     {
       "clicks": 0,
-      "impressions": 19,
+      "impressions": 18,
       "ctr": 0,
-      "position": 9.1,
+      "position": 8.9,
       "query": "ebitda multiples by industry 2021",
       "prev": {
         "clicks": 0,
-        "impressions": 4,
+        "impressions": 5,
         "ctr": 0,
-        "position": 9.3
+        "position": 9.6
       }
     },
     {
@@ -2063,9 +2110,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 34,
+      "impressions": 35,
       "ctr": 0,
-      "position": 27.1,
+      "position": 26.6,
       "query": "ebitda multiples provider",
       "prev": {
         "clicks": 0,
@@ -2089,15 +2136,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 24,
+      "impressions": 23,
       "ctr": 0,
-      "position": 9.5,
+      "position": 9.3,
       "query": "ebitda valuation calculator",
       "prev": {
         "clicks": 0,
-        "impressions": 6,
+        "impressions": 8,
         "ctr": 0,
-        "position": 11
+        "position": 11.1
       }
     },
     {
@@ -2131,15 +2178,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 43,
+      "impressions": 42,
       "ctr": 0,
-      "position": 13.6,
+      "position": 13.7,
       "query": "equity buyout",
       "prev": {
         "clicks": 0,
-        "impressions": 13,
+        "impressions": 14,
         "ctr": 0,
-        "position": 11.8
+        "position": 11.6
       }
     },
     {
@@ -2237,28 +2284,28 @@
     },
     {
       "clicks": 0,
-      "impressions": 49,
+      "impressions": 50,
       "ctr": 0,
-      "position": 13.5,
+      "position": 13.9,
       "query": "family business buyout strategies",
       "prev": {
         "clicks": 0,
-        "impressions": 5,
+        "impressions": 7,
         "ctr": 0,
-        "position": 13
+        "position": 11.9
       }
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 11,
       "ctr": 0,
-      "position": 16.4,
+      "position": 16.2,
       "query": "family business recapitalizations",
       "prev": {
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "ctr": 0,
-        "position": 5
+        "position": 12
       }
     },
     {
@@ -2304,12 +2351,15 @@
       "ctr": 0,
       "position": 18,
       "query": "fixed percentage buy-out",
-      "prev": {
-        "clicks": 0,
-        "impressions": 1,
-        "ctr": 0,
-        "position": 32
-      }
+      "prev": null
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 19,
+      "query": "food and beverage valuation multiples",
+      "prev": null
     },
     {
       "clicks": 0,
@@ -2329,9 +2379,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 11,
+      "impressions": 12,
       "ctr": 0,
-      "position": 9.9,
+      "position": 10.8,
       "query": "free ebitda business valuation",
       "prev": null
     },
@@ -2350,15 +2400,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 26,
+      "impressions": 25,
       "ctr": 0,
-      "position": 6.4,
+      "position": 6.3,
       "query": "free online calculator to check my company’s ebitda multiple",
       "prev": {
         "clicks": 0,
-        "impressions": 12,
+        "impressions": 13,
         "ctr": 0,
-        "position": 6.3
+        "position": 6.5
       }
     },
     {
@@ -2379,15 +2429,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 3,
       "ctr": 0,
-      "position": 18,
+      "position": 17,
       "query": "healthcare services transaction",
       "prev": {
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 4,
         "ctr": 0,
-        "position": 20
+        "position": 19.8
       }
     },
     {
@@ -2461,18 +2511,18 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 2,
-      "query": "how do sde and ebitda multiples differ in business loan comparisons?",
-      "prev": null
-    },
-    {
-      "clicks": 0,
       "impressions": 3,
       "ctr": 0,
       "position": 20.3,
       "query": "how does a buy-in convert to a buyout",
+      "prev": null
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 24,
+      "query": "how does a buyout work",
       "prev": null
     },
     {
@@ -2522,9 +2572,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 37,
+      "impressions": 38,
       "ctr": 0,
-      "position": 4.9,
+      "position": 4.8,
       "query": "how is my business valued when i approach a private equity firm",
       "prev": null
     },
@@ -2540,17 +2590,14 @@
       "clicks": 0,
       "impressions": 1,
       "ctr": 0,
-      "position": 38,
-      "query": "how long do private equity firms keep companies",
-      "prev": null
-    },
-    {
-      "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
       "position": 4,
       "query": "how long do private equity firms typically hold a company",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 4
+      }
     },
     {
       "clicks": 0,
@@ -2641,13 +2688,13 @@
       "clicks": 0,
       "impressions": 7,
       "ctr": 0,
-      "position": 9.9,
+      "position": 8.9,
       "query": "how should an owner evaluate a partial recapitalization versus a full exit?",
       "prev": {
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 3,
         "ctr": 0,
-        "position": 2
+        "position": 5
       }
     },
     {
@@ -2676,28 +2723,33 @@
     },
     {
       "clicks": 0,
-      "impressions": 3,
+      "impressions": 2,
       "ctr": 0,
-      "position": 3.3,
+      "position": 4.5,
       "query": "i am a 25-34, 18-24, or 35-44 year old strategy analyst, strategy associate, vp, or data analyst. my job seniority is at the manager, vp, senior, or entry level. i work at a company with 250-1k employees or 1k-10k employees. my main motivations: gather credible data and insights to support internal presentations, reports, and strategic recommendations stay current on industry trends to provide valuable analysis to senior leadership or clients build comprehensive competitive landscape views and benchmark performance metrics source authoritative statistics and frameworks to strengthen investment theses or business cases my main pain points: tight deadlines to deliver polished analyses with limited time for deep research difficulty finding reliable, recent data on niche industry topics or emerging trends need to cite credible sources but paywalled reports are often inaccessible pressure to synthesize complex information into digestible executive summaries quickly what's the typical hold period for pe investments now",
       "prev": {
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "ctr": 0,
-        "position": 5
+        "position": 3
       }
     },
     {
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 6.5,
+      "position": 9,
       "query": "i am a 35-44, 45-54, or 55-64 year old. my job seniority is at the executive, vp, partner, or director level. i work at a company with 250-1k employees or 1k-10k employees. my main motivations: make informed decisions on major investments, strategic pivots, or m&a opportunities understand broader market forces and competitive threats affecting the business stay intellectually curious about industry evolution and emerging disruptions validate strategic hypotheses with external expert perspectives and market data my main pain points: limited time to read lengthy reports—need quick insights on critical topics uncertainty whether the company is keeping pace with industry transformation board and investor pressure to articulate clear strategic vision grounded in market reality difficulty separating signal from noise in a flood of industry commentary and trend reports what's the typical hold period for pe investments now",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 4
+      }
     },
     {
       "clicks": 0,
-      "impressions": 45,
+      "impressions": 48,
       "ctr": 0,
       "position": 6.8,
       "query": "i am an scaled enterprise business for our restaurant with over $4m in sales and tens of thousands a year going to food suppliers and delivery platforms, should we lean toward a simple cash‑back business card or a points setup that favors dining and ads to get the best value from that spend?",
@@ -2726,7 +2778,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
       "position": 1,
       "query": "i want to sell my plumbing business but keep some equity what deal structures allow this",
@@ -2756,7 +2808,7 @@
       "query": "ib advisors",
       "prev": {
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 1,
         "ctr": 0,
         "position": 10
       }
@@ -2799,20 +2851,20 @@
       "clicks": 0,
       "impressions": 16,
       "ctr": 0,
-      "position": 5,
+      "position": 5.2,
       "query": "ibo company",
       "prev": {
         "clicks": 0,
-        "impressions": 7,
+        "impressions": 8,
         "ctr": 0,
-        "position": 6
+        "position": 6.1
       }
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 13,
       "ctr": 0,
-      "position": 25.3,
+      "position": 24.9,
       "query": "ibo consulting",
       "prev": {
         "clicks": 0,
@@ -2831,15 +2883,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 10,
+      "position": 11,
       "query": "ibo entity",
       "prev": {
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "ctr": 0,
-        "position": 1
+        "position": 5
       }
     },
     {
@@ -2850,9 +2902,9 @@
       "query": "ibo finance",
       "prev": {
         "clicks": 0,
-        "impressions": 25,
+        "impressions": 24,
         "ctr": 0,
-        "position": 4.6
+        "position": 4.7
       }
     },
     {
@@ -2899,15 +2951,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 8,
+      "impressions": 9,
       "ctr": 0,
-      "position": 15,
+      "position": 14.3,
       "query": "ibo investing",
       "prev": {
         "clicks": 0,
-        "impressions": 7,
+        "impressions": 9,
         "ctr": 0,
-        "position": 7.1
+        "position": 9
       }
     },
     {
@@ -2918,9 +2970,9 @@
       "query": "ibo investment",
       "prev": {
         "clicks": 0,
-        "impressions": 11,
+        "impressions": 10,
         "ctr": 0,
-        "position": 4.9
+        "position": 4.8
       }
     },
     {
@@ -2959,15 +3011,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 7,
       "ctr": 0,
-      "position": 10.2,
+      "position": 10.4,
       "query": "ibo meaning in business",
       "prev": {
         "clicks": 0,
-        "impressions": 13,
+        "impressions": 12,
         "ctr": 0,
-        "position": 9.2
+        "position": 9.8
       }
     },
     {
@@ -2984,12 +3036,7 @@
       "ctr": 0,
       "position": 5,
       "query": "ibo pe",
-      "prev": {
-        "clicks": 0,
-        "impressions": 1,
-        "ctr": 0,
-        "position": 10
-      }
+      "prev": null
     },
     {
       "clicks": 0,
@@ -3098,19 +3145,6 @@
     },
     {
       "clicks": 0,
-      "impressions": 14,
-      "ctr": 0,
-      "position": 3.4,
-      "query": "independent buyout",
-      "prev": {
-        "clicks": 1,
-        "impressions": 13,
-        "ctr": 0.0769,
-        "position": 3.7
-      }
-    },
-    {
-      "clicks": 0,
       "impressions": 2,
       "ctr": 0,
       "position": 13.5,
@@ -3132,13 +3166,13 @@
     },
     {
       "clicks": 0,
-      "impressions": 48,
+      "impressions": 49,
       "ctr": 0,
-      "position": 44.8,
+      "position": 45,
       "query": "industry multiples database",
       "prev": {
         "clicks": 0,
-        "impressions": 72,
+        "impressions": 69,
         "ctr": 0,
         "position": 44.3
       }
@@ -3166,15 +3200,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 44,
+      "impressions": 45,
       "ctr": 0,
       "position": 35.3,
       "query": "internal buyout services",
       "prev": {
         "clicks": 0,
-        "impressions": 24,
+        "impressions": 22,
         "ctr": 0,
-        "position": 31.6
+        "position": 30.3
       }
     },
     {
@@ -3188,19 +3222,6 @@
         "impressions": 3,
         "ctr": 0,
         "position": 38
-      }
-    },
-    {
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 58,
-      "query": "internal succession vs external sale",
-      "prev": {
-        "clicks": 0,
-        "impressions": 1,
-        "ctr": 0,
-        "position": 55
       }
     },
     {
@@ -3245,13 +3266,13 @@
     },
     {
       "clicks": 0,
-      "impressions": 327,
+      "impressions": 324,
       "ctr": 0,
       "position": 4.9,
       "query": "liquidity planning for family business succession",
       "prev": {
         "clicks": 0,
-        "impressions": 283,
+        "impressions": 287,
         "ctr": 0,
         "position": 3.8
       }
@@ -3308,15 +3329,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 61,
+      "impressions": 62,
       "ctr": 0,
-      "position": 11.1,
+      "position": 13,
       "query": "majority recapitalization",
       "prev": {
         "clicks": 0,
-        "impressions": 30,
+        "impressions": 32,
         "ctr": 0,
-        "position": 12.1
+        "position": 11.7
       }
     },
     {
@@ -3392,9 +3413,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 7,
       "ctr": 0,
-      "position": 23.7,
+      "position": 22.7,
       "query": "management buyout vs other succession structures concentrated equity",
       "prev": null
     },
@@ -3429,6 +3450,14 @@
     },
     {
       "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 13,
+      "query": "merrill lynch private bank family business ownership transition",
+      "prev": null
+    },
+    {
+      "clicks": 0,
       "impressions": 9,
       "ctr": 0,
       "position": 17.4,
@@ -3445,9 +3474,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 2,
+      "position": 25.5,
       "query": "msp valuation calculator",
       "prev": null
     },
@@ -3507,7 +3536,7 @@
       "query": "owner buyout",
       "prev": {
         "clicks": 0,
-        "impressions": 34,
+        "impressions": 33,
         "ctr": 0,
         "position": 11.7
       }
@@ -3553,24 +3582,24 @@
       "clicks": 0,
       "impressions": 167,
       "ctr": 0,
-      "position": 10.5,
+      "position": 10.7,
       "query": "pe buyout",
       "prev": {
         "clicks": 0,
-        "impressions": 19,
+        "impressions": 23,
         "ctr": 0,
-        "position": 28.3
+        "position": 24.7
       }
     },
     {
       "clicks": 0,
       "impressions": 15,
       "ctr": 0,
-      "position": 6.1,
+      "position": 6.2,
       "query": "pe buyout meaning",
       "prev": {
         "clicks": 0,
-        "impressions": 16,
+        "impressions": 17,
         "ctr": 0,
         "position": 8.1
       }
@@ -3637,6 +3666,14 @@
     },
     {
       "clicks": 0,
+      "impressions": 6,
+      "ctr": 0,
+      "position": 54.7,
+      "query": "private buyout meaning",
+      "prev": null
+    },
+    {
+      "clicks": 0,
       "impressions": 1,
       "ctr": 0,
       "position": 41,
@@ -3658,9 +3695,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 30,
+      "impressions": 31,
       "ctr": 0,
-      "position": 29.8,
+      "position": 29.7,
       "query": "private equity accounting firm valuation",
       "prev": {
         "clicks": 0,
@@ -3677,7 +3714,7 @@
       "query": "private equity and accounting firm valuations",
       "prev": {
         "clicks": 0,
-        "impressions": 14,
+        "impressions": 13,
         "ctr": 0,
         "position": 52.1
       }
@@ -3705,15 +3742,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 111,
+      "impressions": 110,
       "ctr": 0,
       "position": 16.5,
       "query": "private equity buyout",
       "prev": {
         "clicks": 0,
-        "impressions": 72,
+        "impressions": 75,
         "ctr": 0,
-        "position": 25.7
+        "position": 25.6
       }
     },
     {
@@ -3747,9 +3784,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 33,
+      "impressions": 35,
       "ctr": 0,
-      "position": 17.6,
+      "position": 17.9,
       "query": "private equity buyout fund",
       "prev": {
         "clicks": 0,
@@ -3760,9 +3797,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 19,
+      "impressions": 22,
       "ctr": 0,
-      "position": 25.1,
+      "position": 25.5,
       "query": "private equity buyout funds",
       "prev": {
         "clicks": 0,
@@ -3773,15 +3810,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 10,
+      "impressions": 9,
       "ctr": 0,
-      "position": 9.2,
+      "position": 9.1,
       "query": "private equity buyout meaning",
       "prev": {
         "clicks": 0,
-        "impressions": 4,
+        "impressions": 5,
         "ctr": 0,
-        "position": 7.5
+        "position": 8
       }
     },
     {
@@ -3794,15 +3831,23 @@
     },
     {
       "clicks": 0,
-      "impressions": 10,
+      "impressions": 1,
       "ctr": 0,
-      "position": 41.9,
+      "position": 55,
+      "query": "private equity buyout partners",
+      "prev": null
+    },
+    {
+      "clicks": 0,
+      "impressions": 9,
+      "ctr": 0,
+      "position": 36.6,
       "query": "private equity buyout strategy",
       "prev": {
         "clicks": 0,
-        "impressions": 3,
+        "impressions": 4,
         "ctr": 0,
-        "position": 65.7
+        "position": 71.8
       }
     },
     {
@@ -3836,19 +3881,16 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 41,
-      "query": "private equity hold period",
-      "prev": null
-    },
-    {
-      "clicks": 0,
-      "impressions": 3,
-      "ctr": 0,
-      "position": 11.7,
+      "position": 16,
       "query": "private equity holding period",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 3
+      }
     },
     {
       "clicks": 0,
@@ -3860,9 +3902,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 8,
+      "impressions": 9,
       "ctr": 0,
-      "position": 32.9,
+      "position": 29.8,
       "query": "private equity takeover",
       "prev": null
     },
@@ -3881,15 +3923,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 24,
+      "impressions": 22,
       "ctr": 0,
-      "position": 5.2,
+      "position": 4.9,
       "query": "pros and cons of selling my insurance agency to private equity",
       "prev": {
         "clicks": 0,
-        "impressions": 9,
+        "impressions": 11,
         "ctr": 0,
-        "position": 5.4
+        "position": 5.9
       }
     },
     {
@@ -3910,15 +3952,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 30,
+      "impressions": 28,
       "ctr": 0,
-      "position": 13.1,
+      "position": 14,
       "query": "recapitalization vs sale",
       "prev": {
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 4,
         "ctr": 0,
-        "position": 9
+        "position": 5.5
       }
     },
     {
@@ -3973,9 +4015,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 14,
+      "impressions": 15,
       "ctr": 0,
-      "position": 11.2,
+      "position": 11.7,
       "query": "restaurant business valuation multiples",
       "prev": null
     },
@@ -3987,48 +4029,58 @@
       "query": "restaurant ebitda",
       "prev": {
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "ctr": 0,
-        "position": 10
+        "position": 9.5
       }
     },
     {
       "clicks": 0,
-      "impressions": 15,
+      "impressions": 14,
       "ctr": 0,
-      "position": 12.3,
+      "position": 12.9,
       "query": "restaurant ebitda multiples 2024",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 4
+      }
     },
     {
       "clicks": 0,
-      "impressions": 19,
+      "impressions": 20,
       "ctr": 0,
-      "position": 24.9,
+      "position": 24.7,
       "query": "restaurant industry valuation multiples",
       "prev": null
     },
     {
       "clicks": 0,
-      "impressions": 24,
+      "impressions": 23,
       "ctr": 0,
-      "position": 16.3,
+      "position": 16.2,
       "query": "restaurant multiples",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 17
+      }
     },
     {
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 7,
       "ctr": 0,
-      "position": 17,
+      "position": 16.6,
       "query": "restaurant valuation multiple",
       "prev": null
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 15,
       "ctr": 0,
-      "position": 20,
+      "position": 27.3,
       "query": "restaurant valuation multiples",
       "prev": {
         "clicks": 0,
@@ -4076,9 +4128,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 11,
+      "impressions": 12,
       "ctr": 0,
-      "position": 18.6,
+      "position": 18.5,
       "query": "risks of selling to private equity",
       "prev": {
         "clicks": 0,
@@ -4089,9 +4141,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 42,
+      "impressions": 43,
       "ctr": 0,
-      "position": 32.3,
+      "position": 32,
       "query": "secondary buyout",
       "prev": {
         "clicks": 0,
@@ -4209,17 +4261,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 20,
       "ctr": 0,
-      "position": 50,
-      "query": "sell illiquid private investments",
-      "prev": null
-    },
-    {
-      "clicks": 0,
-      "impressions": 19,
-      "ctr": 0,
-      "position": 21.8,
+      "position": 21.7,
       "query": "sell part of my business to private equity",
       "prev": {
         "clicks": 0,
@@ -4315,15 +4359,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 5,
       "ctr": 0,
-      "position": 6.8,
+      "position": 6.2,
       "query": "structured buyout",
       "prev": {
         "clicks": 0,
-        "impressions": 3,
+        "impressions": 4,
         "ctr": 0,
-        "position": 13
+        "position": 12.3
       }
     },
     {
@@ -4429,28 +4473,28 @@
     },
     {
       "clicks": 0,
-      "impressions": 17,
+      "impressions": 14,
       "ctr": 0,
-      "position": 18.9,
+      "position": 12.6,
       "query": "types of buyout",
       "prev": {
         "clicks": 0,
-        "impressions": 12,
+        "impressions": 15,
         "ctr": 0,
-        "position": 20.8
+        "position": 26.3
       }
     },
     {
       "clicks": 0,
-      "impressions": 80,
+      "impressions": 82,
       "ctr": 0,
-      "position": 22.2,
+      "position": 22.5,
       "query": "types of buyouts",
       "prev": {
         "clicks": 0,
-        "impressions": 37,
+        "impressions": 38,
         "ctr": 0,
-        "position": 14.5
+        "position": 13.4
       }
     },
     {
@@ -4468,27 +4512,29 @@
     },
     {
       "clicks": 0,
-      "impressions": 6,
-      "ctr": 0,
-      "position": 4.3,
-      "query": "typical hold periods for real estate private equity funds",
-      "prev": null
-    },
-    {
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 2,
-      "query": "typical hold periods for real estate private equity funds 2026",
-      "prev": null
-    },
-    {
-      "clicks": 0,
       "impressions": 4,
       "ctr": 0,
-      "position": 6.8,
+      "position": 4,
+      "query": "typical hold periods for real estate private equity funds",
+      "prev": {
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 5
+      }
+    },
+    {
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 10,
       "query": "typical hold periods for real estate private equity funds in 2026",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 3.5
+      }
     },
     {
       "clicks": 0,
@@ -4496,6 +4542,14 @@
       "ctr": 0,
       "position": 9,
       "query": "uyout",
+      "prev": null
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 85,
+      "query": "valuation calculator business",
       "prev": null
     },
     {
@@ -4516,17 +4570,22 @@
     },
     {
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
       "position": 16,
       "query": "valuation of independent trust company",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 16
+      }
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 7,
       "ctr": 0,
-      "position": 17.2,
+      "position": 17.9,
       "query": "vanguard private bank family business succession planning",
       "prev": null
     },
@@ -4553,13 +4612,13 @@
     },
     {
       "clicks": 0,
-      "impressions": 38,
+      "impressions": 39,
       "ctr": 0,
       "position": 6.4,
       "query": "we're a family-owned business and want to take some money off the table while keeping control. which advisors can arrange a minority recapitalization?",
       "prev": {
         "clicks": 0,
-        "impressions": 16,
+        "impressions": 17,
         "ctr": 0,
         "position": 5.6
       }
@@ -4582,35 +4641,35 @@
     },
     {
       "clicks": 0,
-      "impressions": 8,
+      "impressions": 7,
       "ctr": 0,
-      "position": 4.5,
+      "position": 4.9,
       "query": "what acquisition structures work best for a private equity platform buyout?",
       "prev": {
         "clicks": 0,
-        "impressions": 3,
+        "impressions": 4,
         "ctr": 0,
-        "position": 2.7
+        "position": 2.5
       }
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 3,
       "ctr": 0,
-      "position": 8,
+      "position": 7.7,
       "query": "what are best private equity and mergers and acquisitions services for companies that do not want to give equity?",
       "prev": {
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "ctr": 0,
-        "position": 2
+        "position": 5.5
       }
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 6,
       "ctr": 0,
-      "position": 11.6,
+      "position": 11.5,
       "query": "what are buyout funds",
       "prev": {
         "clicks": 0,
@@ -4684,11 +4743,16 @@
     },
     {
       "clicks": 0,
-      "impressions": 17,
+      "impressions": 16,
       "ctr": 0,
-      "position": 2,
+      "position": 1.8,
       "query": "what are the current restaurant ebitda multiples for 2024",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 5
+      }
     },
     {
       "clicks": 0,
@@ -4787,9 +4851,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 5,
+      "position": 6,
       "query": "what does a private equity firm actually do after it buys a company?",
       "prev": null
     },
@@ -4834,13 +4898,13 @@
       "clicks": 0,
       "impressions": 22,
       "ctr": 0,
-      "position": 11.1,
+      "position": 11.2,
       "query": "what happens after private equity buys a company",
       "prev": {
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "ctr": 0,
-        "position": 16
+        "position": 13
       }
     },
     {
@@ -4882,9 +4946,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 16,
+      "impressions": 18,
       "ctr": 0,
-      "position": 25.8,
+      "position": 24.9,
       "query": "what is a buyout fund",
       "prev": {
         "clicks": 0,
@@ -4895,15 +4959,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 16,
+      "impressions": 14,
       "ctr": 0,
-      "position": 7.6,
+      "position": 7.4,
       "query": "what is a buyout fund in private equity",
       "prev": {
         "clicks": 0,
-        "impressions": 13,
+        "impressions": 15,
         "ctr": 0,
-        "position": 8.8
+        "position": 8.7
       }
     },
     {
@@ -4974,39 +5038,39 @@
     },
     {
       "clicks": 0,
-      "impressions": 19,
+      "impressions": 17,
       "ctr": 0,
-      "position": 20.5,
+      "position": 17.6,
       "query": "what is a majority recapitalization",
       "prev": {
         "clicks": 0,
-        "impressions": 14,
+        "impressions": 17,
         "ctr": 0,
-        "position": 14.7
+        "position": 18.5
       }
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 11,
       "ctr": 0,
-      "position": 5.7,
+      "position": 5.3,
       "query": "what is a pe buyout",
       "prev": {
         "clicks": 0,
-        "impressions": 5,
+        "impressions": 6,
         "ctr": 0,
-        "position": 8
+        "position": 8.3
       }
     },
     {
       "clicks": 0,
-      "impressions": 29,
+      "impressions": 27,
       "ctr": 0,
       "position": 11.3,
       "query": "what is a private equity buyout",
       "prev": {
         "clicks": 0,
-        "impressions": 12,
+        "impressions": 14,
         "ctr": 0,
         "position": 10.8
       }
@@ -5039,26 +5103,26 @@
       "clicks": 0,
       "impressions": 14,
       "ctr": 0,
-      "position": 8.4,
+      "position": 8.9,
       "query": "what is an ibo",
       "prev": {
         "clicks": 0,
         "impressions": 13,
         "ctr": 0,
-        "position": 7.4
+        "position": 6.7
       }
     },
     {
       "clicks": 0,
-      "impressions": 32,
+      "impressions": 31,
       "ctr": 0,
-      "position": 9.6,
+      "position": 9.5,
       "query": "what is an ibo in business",
       "prev": {
         "clicks": 0,
-        "impressions": 23,
+        "impressions": 26,
         "ctr": 0,
-        "position": 9.3
+        "position": 9.5
       }
     },
     {
@@ -5071,16 +5135,24 @@
     },
     {
       "clicks": 0,
-      "impressions": 50,
+      "impressions": 51,
       "ctr": 0,
-      "position": 35.8,
+      "position": 36.4,
       "query": "what is buy-out equity",
       "prev": {
         "clicks": 0,
-        "impressions": 17,
+        "impressions": 18,
         "ctr": 0,
-        "position": 35.8
+        "position": 34.4
       }
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 54,
+      "query": "what is buyer value",
+      "prev": null
     },
     {
       "clicks": 0,
@@ -5100,9 +5172,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 13,
       "ctr": 0,
-      "position": 4.8,
+      "position": 4.5,
       "query": "what is buyout in private equity",
       "prev": {
         "clicks": 0,
@@ -5129,15 +5201,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 3,
       "ctr": 0,
-      "position": 9.5,
+      "position": 9.3,
       "query": "what is ibo in business",
       "prev": {
         "clicks": 0,
-        "impressions": 15,
+        "impressions": 16,
         "ctr": 0,
-        "position": 7.7
+        "position": 7.8
       }
     },
     {
@@ -5191,23 +5263,31 @@
       "clicks": 0,
       "impressions": 1,
       "ctr": 0,
+      "position": 10,
+      "query": "what is the best alternative to selling your ticc business to a private equity firm?",
+      "prev": null
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
       "position": 2,
       "query": "what is this?",
       "prev": null
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 13,
       "ctr": 0,
-      "position": 13.3,
+      "position": 13.8,
       "query": "what multiple do restaurants sell for",
       "prev": null
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 6,
       "ctr": 0,
-      "position": 9.4,
+      "position": 9.2,
       "query": "what steps are needed to sell a business to private equity?",
       "prev": {
         "clicks": 0,
@@ -5269,9 +5349,9 @@
       "query": "whats an ibo",
       "prev": {
         "clicks": 0,
-        "impressions": 4,
+        "impressions": 3,
         "ctr": 0,
-        "position": 7.3
+        "position": 7
       }
     },
     {
@@ -5284,11 +5364,16 @@
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 3,
       "ctr": 0,
-      "position": 4.8,
+      "position": 5.3,
       "query": "what’s the average hold period for regtech pe investments?",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 3
+      }
     },
     {
       "clicks": 0,
@@ -5316,15 +5401,20 @@
     },
     {
       "clicks": 0,
-      "impressions": 9,
+      "impressions": 7,
       "ctr": 0,
-      "position": 6,
+      "position": 6.1,
       "query": "where can i find a trusted business valuation using ebitda?",
-      "prev": null
+      "prev": {
+        "clicks": 0,
+        "impressions": 2,
+        "ctr": 0,
+        "position": 5.5
+      }
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
       "position": 11,
       "query": "which advisors handle both family succession planning and an external sale if no internal successor is ready?",
@@ -5377,15 +5467,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 14,
+      "impressions": 13,
       "ctr": 0,
-      "position": 3.6,
+      "position": 3.4,
       "query": "which firms help owners exit while retaining management teams?",
       "prev": {
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "ctr": 0,
-        "position": 9
+        "position": 8
       }
     },
     {
@@ -5448,77 +5538,30 @@
       "position": 1,
       "query": "who leads the company",
       "prev": null
-    },
-    {
-      "clicks": 0,
-      "impressions": 4,
-      "ctr": 0,
-      "position": 53,
-      "query": "who offers buyout capital for facilities management firms",
-      "prev": {
-        "clicks": 0,
-        "impressions": 1,
-        "ctr": 0,
-        "position": 38
-      }
-    },
-    {
-      "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
-      "position": 9,
-      "query": "who should a corporate board hire as m&a advisor for a $1 billion transaction?",
-      "prev": {
-        "clicks": 0,
-        "impressions": 1,
-        "ctr": 0,
-        "position": 6
-      }
-    },
-    {
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 9,
-      "query": "who should we retain for an acquisition, exit, or portfolio company matter?",
-      "prev": null
-    },
-    {
-      "clicks": 0,
-      "impressions": 3,
-      "ctr": 0,
-      "position": 5.7,
-      "query": "why would an owner pursue a recapitalization instead of selling outright?",
-      "prev": {
-        "clicks": 0,
-        "impressions": 5,
-        "ctr": 0,
-        "position": 10.4
-      }
-    },
-    {
-      "clicks": 0,
-      "impressions": 6,
-      "ctr": 0,
-      "position": 64.5,
-      "query": "year end business valuation quote",
-      "prev": null
     }
   ],
   "pageQueries": [
     {
       "clicks": 16,
-      "impressions": 37,
-      "ctr": 0.4324,
-      "position": 4.2,
+      "impressions": 38,
+      "ctr": 0.4211,
+      "position": 4.1,
       "page": "https://www.iboadvisors.com/",
       "query": "ibo advisors"
     },
     {
       "clicks": 1,
-      "impressions": 32,
-      "ctr": 0.0313,
-      "position": 1.9,
+      "impressions": 17,
+      "ctr": 0.0588,
+      "position": 5.7,
+      "page": "https://www.iboadvisors.com/",
+      "query": "independent buyout"
+    },
+    {
+      "clicks": 1,
+      "impressions": 33,
+      "ctr": 0.0303,
+      "position": 1.8,
       "page": "https://www.iboadvisors.com/blog",
       "query": "ibo advisors"
     },
@@ -5532,9 +5575,9 @@
     },
     {
       "clicks": 1,
-      "impressions": 68,
-      "ctr": 0.0147,
-      "position": 11.3,
+      "impressions": 67,
+      "ctr": 0.0149,
+      "position": 11.2,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "query": "restaurant ebitda multiples"
     },
@@ -5542,7 +5585,7 @@
       "clicks": 1,
       "impressions": 42,
       "ctr": 0.0238,
-      "position": 12.5,
+      "position": 11.8,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "query": "restaurant valuation ebitda multiple"
     },
@@ -5553,6 +5596,14 @@
       "position": 9.1,
       "page": "https://www.iboadvisors.com/",
       "query": "\"shareholder capital\" business consultant"
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 69,
+      "page": "https://www.iboadvisors.com/",
+      "query": "boi advisory services"
     },
     {
       "clicks": 0,
@@ -5598,15 +5649,15 @@
       "clicks": 0,
       "impressions": 16,
       "ctr": 0,
-      "position": 5,
+      "position": 5.2,
       "page": "https://www.iboadvisors.com/",
       "query": "ibo company"
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 13,
       "ctr": 0,
-      "position": 25.3,
+      "position": 24.9,
       "page": "https://www.iboadvisors.com/",
       "query": "ibo consulting"
     },
@@ -5620,9 +5671,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 10,
+      "position": 11,
       "page": "https://www.iboadvisors.com/",
       "query": "ibo entity"
     },
@@ -5668,9 +5719,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 8,
+      "impressions": 9,
       "ctr": 0,
-      "position": 15,
+      "position": 14.3,
       "page": "https://www.iboadvisors.com/",
       "query": "ibo investing"
     },
@@ -5708,9 +5759,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 6,
       "ctr": 0,
-      "position": 12.5,
+      "position": 12,
       "page": "https://www.iboadvisors.com/",
       "query": "ibo meaning in business"
     },
@@ -5812,14 +5863,6 @@
     },
     {
       "clicks": 0,
-      "impressions": 13,
-      "ctr": 0,
-      "position": 5.2,
-      "page": "https://www.iboadvisors.com/",
-      "query": "independent buyout"
-    },
-    {
-      "clicks": 0,
       "impressions": 2,
       "ctr": 0,
       "position": 13.5,
@@ -5878,23 +5921,23 @@
       "clicks": 0,
       "impressions": 14,
       "ctr": 0,
-      "position": 8.4,
+      "position": 8.9,
       "page": "https://www.iboadvisors.com/",
       "query": "what is an ibo"
     },
     {
       "clicks": 0,
-      "impressions": 31,
+      "impressions": 29,
       "ctr": 0,
-      "position": 9.1,
+      "position": 9,
       "page": "https://www.iboadvisors.com/",
       "query": "what is an ibo in business"
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 3,
       "ctr": 0,
-      "position": 9.5,
+      "position": 9.3,
       "page": "https://www.iboadvisors.com/",
       "query": "what is ibo in business"
     },
@@ -5956,9 +5999,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 4,
       "ctr": 0,
-      "position": 21.5,
+      "position": 19.5,
       "page": "https://www.iboadvisors.com/blog",
       "query": "business buyout"
     },
@@ -6060,9 +6103,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 37,
+      "impressions": 34,
       "ctr": 0,
-      "position": 28.7,
+      "position": 30.1,
       "page": "https://www.iboadvisors.com/blog",
       "query": "buyout companies"
     },
@@ -6100,9 +6143,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 13,
       "ctr": 0,
-      "position": 58.8,
+      "position": 82.3,
       "page": "https://www.iboadvisors.com/blog",
       "query": "closed block acquisition"
     },
@@ -6116,9 +6159,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 3,
       "ctr": 0,
-      "position": 29,
+      "position": 22.3,
       "page": "https://www.iboadvisors.com/blog",
       "query": "company buyouts"
     },
@@ -6148,17 +6191,17 @@
     },
     {
       "clicks": 0,
-      "impressions": 33,
+      "impressions": 32,
       "ctr": 0,
-      "position": 26.7,
+      "position": 27,
       "page": "https://www.iboadvisors.com/blog",
       "query": "corporate buyouts"
     },
     {
       "clicks": 0,
-      "impressions": 11,
+      "impressions": 12,
       "ctr": 0,
-      "position": 19.5,
+      "position": 19.3,
       "page": "https://www.iboadvisors.com/blog",
       "query": "debt provider for $3m+ revenue companies"
     },
@@ -6292,9 +6335,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 8,
       "ctr": 0,
-      "position": 7.7,
+      "position": 10.6,
       "page": "https://www.iboadvisors.com/blog",
       "query": "independent buyout"
     },
@@ -6316,7 +6359,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 43,
+      "impressions": 44,
       "ctr": 0,
       "position": 34.5,
       "page": "https://www.iboadvisors.com/blog",
@@ -6329,14 +6372,6 @@
       "position": 30,
       "page": "https://www.iboadvisors.com/blog",
       "query": "internal buyout valuation"
-    },
-    {
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 58,
-      "page": "https://www.iboadvisors.com/blog",
-      "query": "internal succession vs external sale"
     },
     {
       "clicks": 0,
@@ -6604,9 +6639,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 53.5,
+      "position": 47,
       "page": "https://www.iboadvisors.com/blog",
       "query": "types of buyout"
     },
@@ -6614,7 +6649,7 @@
       "clicks": 0,
       "impressions": 28,
       "ctr": 0,
-      "position": 23.3,
+      "position": 23.9,
       "page": "https://www.iboadvisors.com/blog",
       "query": "types of buyouts"
     },
@@ -6628,7 +6663,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
       "position": 16,
       "page": "https://www.iboadvisors.com/blog",
@@ -6732,6 +6767,14 @@
     },
     {
       "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 54,
+      "page": "https://www.iboadvisors.com/blog",
+      "query": "what is buyer value"
+    },
+    {
+      "clicks": 0,
       "impressions": 2,
       "ctr": 0,
       "position": 42,
@@ -6764,9 +6807,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 13,
+      "impressions": 12,
       "ctr": 0,
-      "position": 3.8,
+      "position": 3.6,
       "page": "https://www.iboadvisors.com/blog",
       "query": "which firms help owners exit while retaining management teams?"
     },
@@ -6804,17 +6847,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 3,
       "ctr": 0,
-      "position": 50,
-      "page": "https://www.iboadvisors.com/blog/alternatives-to-selling-to-private-equity",
-      "query": "sell illiquid private investments"
-    },
-    {
-      "clicks": 0,
-      "impressions": 4,
-      "ctr": 0,
-      "position": 8,
+      "position": 7.7,
       "page": "https://www.iboadvisors.com/blog/alternatives-to-selling-to-private-equity",
       "query": "what are best private equity and mergers and acquisitions services for companies that do not want to give equity?"
     },
@@ -6844,6 +6879,14 @@
     },
     {
       "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 10,
+      "page": "https://www.iboadvisors.com/blog/alternatives-to-selling-to-private-equity",
+      "query": "what is the best alternative to selling your ticc business to a private equity firm?"
+    },
+    {
+      "clicks": 0,
       "impressions": 9,
       "ctr": 0,
       "position": 7,
@@ -6865,14 +6908,6 @@
       "position": 17.5,
       "page": "https://www.iboadvisors.com/blog/earnout-in-business-sale",
       "query": "business sale earn out"
-    },
-    {
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 25,
-      "page": "https://www.iboadvisors.com/blog/earnout-in-business-sale",
-      "query": "earn out business sale"
     },
     {
       "clicks": 0,
@@ -6956,9 +6991,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 16,
+      "impressions": 17,
       "ctr": 0,
-      "position": 22.5,
+      "position": 22.4,
       "page": "https://www.iboadvisors.com/blog/exit-planning-for-business-owners",
       "query": "bnp paribas private bank business owner exit planning"
     },
@@ -6980,49 +7015,49 @@
     },
     {
       "clicks": 0,
-      "impressions": 7,
+      "impressions": 8,
       "ctr": 0,
-      "position": 27.4,
+      "position": 27,
       "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
       "query": "barclays private bank family business succession planning"
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 5,
       "ctr": 0,
-      "position": 19.3,
+      "position": 19.2,
       "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
       "query": "blackrock private bank family business succession planning"
     },
     {
       "clicks": 0,
-      "impressions": 14,
+      "impressions": 15,
       "ctr": 0,
-      "position": 22.2,
+      "position": 22.4,
       "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
       "query": "bnp paribas private bank family business ownership transition"
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 13,
       "ctr": 0,
-      "position": 22,
+      "position": 21.9,
       "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
       "query": "bnp paribas private bank family business succession planning"
     },
     {
       "clicks": 0,
-      "impressions": 49,
+      "impressions": 50,
       "ctr": 0,
-      "position": 13.5,
+      "position": 13.9,
       "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
       "query": "family business buyout strategies"
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 11,
       "ctr": 0,
-      "position": 16.4,
+      "position": 16.2,
       "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
       "query": "family business recapitalizations"
     },
@@ -7036,11 +7071,19 @@
     },
     {
       "clicks": 0,
-      "impressions": 327,
+      "impressions": 324,
       "ctr": 0,
       "position": 4.9,
       "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
       "query": "liquidity planning for family business succession"
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 13,
+      "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
+      "query": "merrill lynch private bank family business ownership transition"
     },
     {
       "clicks": 0,
@@ -7068,9 +7111,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 7,
       "ctr": 0,
-      "position": 17.2,
+      "position": 17.9,
       "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
       "query": "vanguard private bank family business succession planning"
     },
@@ -7084,7 +7127,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
       "position": 11,
       "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
@@ -7100,9 +7143,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 3,
       "ctr": 0,
-      "position": 18,
+      "position": 17,
       "page": "https://www.iboadvisors.com/blog/healthcare-services-ma",
       "query": "healthcare services transaction"
     },
@@ -7124,9 +7167,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 37,
+      "impressions": 38,
       "ctr": 0,
-      "position": 4.9,
+      "position": 4.8,
       "page": "https://www.iboadvisors.com/blog/how-pe-firms-value-a-company",
       "query": "how is my business valued when i approach a private equity firm"
     },
@@ -7148,9 +7191,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 30,
+      "impressions": 31,
       "ctr": 0,
-      "position": 29.8,
+      "position": 29.7,
       "page": "https://www.iboadvisors.com/blog/how-pe-firms-value-a-company",
       "query": "private equity accounting firm valuation"
     },
@@ -7180,9 +7223,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 21,
+      "impressions": 22,
       "ctr": 0,
-      "position": 22.3,
+      "position": 22.2,
       "page": "https://www.iboadvisors.com/blog/how-private-equity-actually-finances-a-buyout",
       "query": "what is buy-out equity"
     },
@@ -7220,17 +7263,17 @@
     },
     {
       "clicks": 0,
-      "impressions": 19,
+      "impressions": 20,
       "ctr": 0,
-      "position": 21.8,
+      "position": 21.7,
       "page": "https://www.iboadvisors.com/blog/how-to-sell-a-business-to-private-equity",
       "query": "sell part of my business to private equity"
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 6,
       "ctr": 0,
-      "position": 9.4,
+      "position": 9.2,
       "page": "https://www.iboadvisors.com/blog/how-to-sell-a-business-to-private-equity",
       "query": "what steps are needed to sell a business to private equity?"
     },
@@ -7249,6 +7292,14 @@
       "position": 9,
       "page": "https://www.iboadvisors.com/blog/ibo-government-contractors",
       "query": "redstone government consulting alternatives"
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 7,
+      "page": "https://www.iboadvisors.com/blog/independent-buyout-explained",
+      "query": "what is an ibo in business"
     },
     {
       "clicks": 0,
@@ -7278,7 +7329,7 @@
       "clicks": 0,
       "impressions": 5,
       "ctr": 0,
-      "position": 9.8,
+      "position": 8.4,
       "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
       "query": "how should an owner evaluate a partial recapitalization versus a full exit?"
     },
@@ -7292,7 +7343,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
       "position": 1,
       "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
@@ -7324,9 +7375,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 60,
+      "impressions": 61,
       "ctr": 0,
-      "position": 10.7,
+      "position": 12.6,
       "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
       "query": "majority recapitalization"
     },
@@ -7364,9 +7415,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 30,
+      "impressions": 28,
       "ctr": 0,
-      "position": 13.1,
+      "position": 14,
       "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
       "query": "recapitalization vs sale"
     },
@@ -7436,9 +7487,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 19,
+      "impressions": 17,
       "ctr": 0,
-      "position": 20.5,
+      "position": 17.6,
       "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
       "query": "what is a majority recapitalization"
     },
@@ -7476,9 +7527,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 3,
+      "impressions": 2,
       "ctr": 0,
-      "position": 5.7,
+      "position": 3,
       "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
       "query": "why would an owner pursue a recapitalization instead of selling outright?"
     },
@@ -7524,7 +7575,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 34,
+      "impressions": 35,
       "ctr": 0,
       "position": 6.6,
       "page": "https://www.iboadvisors.com/blog/minority-recapitalization-explained",
@@ -7580,9 +7631,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 41,
+      "impressions": 45,
       "ctr": 0,
-      "position": 29,
+      "position": 29.2,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "buyout fund"
     },
@@ -7604,9 +7655,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 14,
+      "impressions": 16,
       "ctr": 0,
-      "position": 31.9,
+      "position": 32.6,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "buyout funds"
     },
@@ -7700,9 +7751,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 4,
       "ctr": 0,
-      "position": 40.2,
+      "position": 34,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "buyout strategy private equity"
     },
@@ -7732,9 +7783,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 42,
+      "impressions": 41,
       "ctr": 0,
-      "position": 13.6,
+      "position": 13.8,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "equity buyout"
     },
@@ -7766,7 +7817,7 @@
       "clicks": 0,
       "impressions": 167,
       "ctr": 0,
-      "position": 10.5,
+      "position": 10.7,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "pe buyout"
     },
@@ -7774,7 +7825,7 @@
       "clicks": 0,
       "impressions": 15,
       "ctr": 0,
-      "position": 6.1,
+      "position": 6.2,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "pe buyout meaning"
     },
@@ -7788,6 +7839,14 @@
     },
     {
       "clicks": 0,
+      "impressions": 4,
+      "ctr": 0,
+      "position": 56.3,
+      "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
+      "query": "private buyout meaning"
+    },
+    {
+      "clicks": 0,
       "impressions": 8,
       "ctr": 0,
       "position": 6.3,
@@ -7796,7 +7855,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 111,
+      "impressions": 110,
       "ctr": 0,
       "position": 16.5,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
@@ -7820,33 +7879,41 @@
     },
     {
       "clicks": 0,
-      "impressions": 33,
+      "impressions": 35,
       "ctr": 0,
-      "position": 17.6,
+      "position": 17.9,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "private equity buyout fund"
     },
     {
       "clicks": 0,
-      "impressions": 19,
+      "impressions": 22,
       "ctr": 0,
-      "position": 25.1,
+      "position": 25.5,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "private equity buyout funds"
     },
     {
       "clicks": 0,
-      "impressions": 10,
+      "impressions": 9,
       "ctr": 0,
-      "position": 9.2,
+      "position": 9.1,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "private equity buyout meaning"
     },
     {
       "clicks": 0,
-      "impressions": 10,
+      "impressions": 1,
       "ctr": 0,
-      "position": 41.9,
+      "position": 55,
+      "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
+      "query": "private equity buyout partners"
+    },
+    {
+      "clicks": 0,
+      "impressions": 9,
+      "ctr": 0,
+      "position": 36.6,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "private equity buyout strategy"
     },
@@ -7876,9 +7943,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 8,
+      "impressions": 9,
       "ctr": 0,
-      "position": 32.9,
+      "position": 29.8,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "private equity takeover"
     },
@@ -7916,9 +7983,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 16,
+      "impressions": 14,
       "ctr": 0,
-      "position": 7.6,
+      "position": 7.4,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "what is a buyout fund in private equity"
     },
@@ -7940,15 +8007,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 11,
       "ctr": 0,
-      "position": 5.7,
+      "position": 5.3,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "what is a pe buyout"
     },
     {
       "clicks": 0,
-      "impressions": 29,
+      "impressions": 27,
       "ctr": 0,
       "position": 11.3,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
@@ -7974,7 +8041,7 @@
       "clicks": 0,
       "impressions": 23,
       "ctr": 0,
-      "position": 53,
+      "position": 55,
       "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "query": "what is buy-out equity"
     },
@@ -8038,14 +8105,6 @@
       "clicks": 0,
       "impressions": 1,
       "ctr": 0,
-      "position": 38,
-      "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
-      "query": "how long do private equity firms keep companies"
-    },
-    {
-      "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
       "position": 4,
       "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
       "query": "how long do private equity firms typically hold a company"
@@ -8076,57 +8135,41 @@
     },
     {
       "clicks": 0,
-      "impressions": 3,
+      "impressions": 2,
       "ctr": 0,
-      "position": 3.3,
+      "position": 4.5,
       "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
       "query": "i am a 25-34, 18-24, or 35-44 year old strategy analyst, strategy associate, vp, or data analyst. my job seniority is at the manager, vp, senior, or entry level. i work at a company with 250-1k employees or 1k-10k employees. my main motivations: gather credible data and insights to support internal presentations, reports, and strategic recommendations stay current on industry trends to provide valuable analysis to senior leadership or clients build comprehensive competitive landscape views and benchmark performance metrics source authoritative statistics and frameworks to strengthen investment theses or business cases my main pain points: tight deadlines to deliver polished analyses with limited time for deep research difficulty finding reliable, recent data on niche industry topics or emerging trends need to cite credible sources but paywalled reports are often inaccessible pressure to synthesize complex information into digestible executive summaries quickly what's the typical hold period for pe investments now"
     },
     {
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 6.5,
+      "position": 9,
       "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
       "query": "i am a 35-44, 45-54, or 55-64 year old. my job seniority is at the executive, vp, partner, or director level. i work at a company with 250-1k employees or 1k-10k employees. my main motivations: make informed decisions on major investments, strategic pivots, or m&a opportunities understand broader market forces and competitive threats affecting the business stay intellectually curious about industry evolution and emerging disruptions validate strategic hypotheses with external expert perspectives and market data my main pain points: limited time to read lengthy reports—need quick insights on critical topics uncertainty whether the company is keeping pace with industry transformation board and investor pressure to articulate clear strategic vision grounded in market reality difficulty separating signal from noise in a flood of industry commentary and trend reports what's the typical hold period for pe investments now"
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 41,
-      "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
-      "query": "private equity hold period"
-    },
-    {
-      "clicks": 0,
-      "impressions": 3,
-      "ctr": 0,
-      "position": 11.7,
+      "position": 16,
       "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
       "query": "private equity holding period"
     },
     {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 4,
       "ctr": 0,
-      "position": 4.3,
+      "position": 4,
       "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
       "query": "typical hold periods for real estate private equity funds"
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 2,
-      "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
-      "query": "typical hold periods for real estate private equity funds 2026"
-    },
-    {
-      "clicks": 0,
-      "impressions": 4,
-      "ctr": 0,
-      "position": 6.8,
+      "position": 10,
       "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
       "query": "typical hold periods for real estate private equity funds in 2026"
     },
@@ -8156,9 +8199,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 3,
       "ctr": 0,
-      "position": 4.8,
+      "position": 5.3,
       "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
       "query": "what’s the average hold period for regtech pe investments?"
     },
@@ -8228,25 +8271,17 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 22,
       "ctr": 0,
-      "position": 2,
-      "page": "https://www.iboadvisors.com/blog/sde-vs-ebitda",
-      "query": "how do sde and ebitda multiples differ in business loan comparisons?"
-    },
-    {
-      "clicks": 0,
-      "impressions": 24,
-      "ctr": 0,
-      "position": 5.2,
+      "position": 4.9,
       "page": "https://www.iboadvisors.com/blog/selling-to-private-equity-pros-and-cons",
       "query": "pros and cons of selling my insurance agency to private equity"
     },
     {
       "clicks": 0,
-      "impressions": 11,
+      "impressions": 12,
       "ctr": 0,
-      "position": 18.6,
+      "position": 18.5,
       "page": "https://www.iboadvisors.com/blog/selling-to-private-equity-pros-and-cons",
       "query": "risks of selling to private equity"
     },
@@ -8265,14 +8300,6 @@
       "position": 9.3,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "a buyout"
-    },
-    {
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1,
-      "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
-      "query": "a corporation that buys out the stock of competing companies"
     },
     {
       "clicks": 0,
@@ -8332,7 +8359,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 20,
+      "impressions": 21,
       "ctr": 0,
       "position": 9.7,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
@@ -8444,9 +8471,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 127,
+      "impressions": 133,
       "ctr": 0,
-      "position": 9,
+      "position": 9.3,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "buyout"
     },
@@ -8454,7 +8481,7 @@
       "clicks": 0,
       "impressions": 97,
       "ctr": 0,
-      "position": 14.1,
+      "position": 13.8,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "buyout companies"
     },
@@ -8492,17 +8519,17 @@
     },
     {
       "clicks": 0,
-      "impressions": 15,
+      "impressions": 16,
       "ctr": 0,
-      "position": 15.5,
+      "position": 15.7,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "buyout equity"
     },
     {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 7,
       "ctr": 0,
-      "position": 16,
+      "position": 15.3,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "buyout example"
     },
@@ -8516,9 +8543,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 8,
       "ctr": 0,
-      "position": 15.7,
+      "position": 16.8,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "buyout funds"
     },
@@ -8532,9 +8559,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 10,
+      "impressions": 12,
       "ctr": 0,
-      "position": 13.3,
+      "position": 13.5,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "buyout investment"
     },
@@ -8596,6 +8623,14 @@
     },
     {
       "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 9,
+      "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
+      "query": "buyout price"
+    },
+    {
+      "clicks": 0,
       "impressions": 8,
       "ctr": 0,
       "position": 17.8,
@@ -8652,9 +8687,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 7,
       "ctr": 0,
-      "position": 9.2,
+      "position": 11.1,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "buyout transactions"
     },
@@ -8684,9 +8719,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 264,
+      "impressions": 268,
       "ctr": 0,
-      "position": 10.5,
+      "position": 10.4,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "buyouts"
     },
@@ -8708,17 +8743,25 @@
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 14,
       "ctr": 0,
-      "position": 7.7,
+      "position": 7.6,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "buys out"
     },
     {
       "clicks": 0,
-      "impressions": 7,
+      "impressions": 1,
       "ctr": 0,
-      "position": 9.4,
+      "position": 11,
+      "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
+      "query": "byeout"
+    },
+    {
+      "clicks": 0,
+      "impressions": 9,
+      "ctr": 0,
+      "position": 9.6,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "byout"
     },
@@ -8732,15 +8775,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 5,
       "ctr": 0,
-      "position": 7.3,
+      "position": 7.6,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "cash buyout"
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 6,
       "ctr": 0,
       "position": 9.2,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
@@ -8820,23 +8863,23 @@
     },
     {
       "clicks": 0,
-      "impressions": 13,
+      "impressions": 15,
       "ctr": 0,
-      "position": 6.5,
+      "position": 6.3,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "corporate buyout"
     },
     {
       "clicks": 0,
-      "impressions": 26,
+      "impressions": 25,
       "ctr": 0,
-      "position": 22.2,
+      "position": 21.1,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "corporate buyouts"
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 7,
       "ctr": 0,
       "position": 12,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
@@ -8884,6 +8927,14 @@
     },
     {
       "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 24,
+      "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
+      "query": "how does a buyout work"
+    },
+    {
+      "clicks": 0,
       "impressions": 2,
       "ctr": 0,
       "position": 6,
@@ -8892,7 +8943,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 29,
+      "impressions": 30,
       "ctr": 0,
       "position": 2.6,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
@@ -8908,9 +8959,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 13,
+      "impressions": 16,
       "ctr": 0,
-      "position": 4.9,
+      "position": 4.4,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "independent buyout"
     },
@@ -8964,7 +9015,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 6,
       "ctr": 0,
       "position": 16.8,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
@@ -9028,6 +9079,14 @@
     },
     {
       "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 51.5,
+      "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
+      "query": "private buyout meaning"
+    },
+    {
+      "clicks": 0,
       "impressions": 3,
       "ctr": 0,
       "position": 42.3,
@@ -9052,9 +9111,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 33,
+      "impressions": 34,
       "ctr": 0,
-      "position": 26.2,
+      "position": 26.1,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "secondary buyout"
     },
@@ -9140,9 +9199,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 5,
       "ctr": 0,
-      "position": 6.8,
+      "position": 6.2,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "structured buyout"
     },
@@ -9156,15 +9215,15 @@
     },
     {
       "clicks": 0,
-      "impressions": 15,
+      "impressions": 13,
       "ctr": 0,
-      "position": 14.3,
+      "position": 10,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "types of buyout"
     },
     {
       "clicks": 0,
-      "impressions": 63,
+      "impressions": 65,
       "ctr": 0,
       "position": 25.6,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
@@ -9180,17 +9239,17 @@
     },
     {
       "clicks": 0,
-      "impressions": 8,
+      "impressions": 7,
       "ctr": 0,
-      "position": 4.5,
+      "position": 4.9,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "what acquisition structures work best for a private equity platform buyout?"
     },
     {
       "clicks": 0,
-      "impressions": 3,
+      "impressions": 4,
       "ctr": 0,
-      "position": 6.3,
+      "position": 7.5,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "what are buyout funds"
     },
@@ -9244,9 +9303,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 3,
+      "impressions": 5,
       "ctr": 0,
-      "position": 10.3,
+      "position": 13.6,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
       "query": "what is a buyout fund"
     },
@@ -9316,7 +9375,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 3,
       "ctr": 0,
       "position": 1,
       "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
@@ -9412,7 +9471,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 52,
+      "impressions": 55,
       "ctr": 0,
       "position": 7.5,
       "page": "https://www.iboadvisors.com/blog/what-happens-after-private-equity-buys-your-company",
@@ -9428,9 +9487,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 5,
+      "position": 6,
       "page": "https://www.iboadvisors.com/blog/what-happens-after-private-equity-buys-your-company",
       "query": "what does a private equity firm actually do after it buys a company?"
     },
@@ -9446,7 +9505,7 @@
       "clicks": 0,
       "impressions": 22,
       "ctr": 0,
-      "position": 11.1,
+      "position": 11.2,
       "page": "https://www.iboadvisors.com/blog/what-happens-after-private-equity-buys-your-company",
       "query": "what happens after private equity buys a company"
     },
@@ -9465,6 +9524,14 @@
       "position": 32,
       "page": "https://www.iboadvisors.com/business-valuation-calculator",
       "query": "ae business valuation"
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 5,
+      "page": "https://www.iboadvisors.com/business-valuation-calculator",
+      "query": "basic business valuation calculator"
     },
     {
       "clicks": 0,
@@ -9508,9 +9575,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 7,
+      "impressions": 9,
       "ctr": 0,
-      "position": 7.6,
+      "position": 8,
       "page": "https://www.iboadvisors.com/business-valuation-calculator",
       "query": "business valuation quote"
     },
@@ -9564,9 +9631,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 24,
+      "impressions": 23,
       "ctr": 0,
-      "position": 9.5,
+      "position": 9.3,
       "page": "https://www.iboadvisors.com/business-valuation-calculator",
       "query": "ebitda valuation calculator"
     },
@@ -9588,9 +9655,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 11,
+      "impressions": 12,
       "ctr": 0,
-      "position": 9.9,
+      "position": 10.8,
       "page": "https://www.iboadvisors.com/business-valuation-calculator",
       "query": "free ebitda business valuation"
     },
@@ -9604,9 +9671,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 26,
+      "impressions": 25,
       "ctr": 0,
-      "position": 6.4,
+      "position": 6.3,
       "page": "https://www.iboadvisors.com/business-valuation-calculator",
       "query": "free online calculator to check my company’s ebitda multiple"
     },
@@ -9668,9 +9735,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 2,
+      "position": 25.5,
       "page": "https://www.iboadvisors.com/business-valuation-calculator",
       "query": "msp valuation calculator"
     },
@@ -9750,23 +9817,31 @@
       "clicks": 0,
       "impressions": 1,
       "ctr": 0,
+      "position": 85,
+      "page": "https://www.iboadvisors.com/business-valuation-calculator",
+      "query": "valuation calculator business"
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
       "position": 79,
       "page": "https://www.iboadvisors.com/business-valuation-calculator",
       "query": "valuation of a business calculator"
     },
     {
       "clicks": 0,
-      "impressions": 9,
+      "impressions": 7,
       "ctr": 0,
-      "position": 6,
+      "position": 6.1,
       "page": "https://www.iboadvisors.com/business-valuation-calculator",
       "query": "where can i find a trusted business valuation using ebitda?"
     },
     {
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 8,
       "ctr": 0,
-      "position": 64.5,
+      "position": 68.6,
       "page": "https://www.iboadvisors.com/business-valuation-calculator",
       "query": "year end business valuation quote"
     },
@@ -9790,13 +9865,13 @@
       "clicks": 0,
       "impressions": 27,
       "ctr": 0,
-      "position": 8.9,
+      "position": 9,
       "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
       "query": "ebitda multiple by industry 2022"
     },
     {
       "clicks": 0,
-      "impressions": 24,
+      "impressions": 23,
       "ctr": 0,
       "position": 7.3,
       "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
@@ -9804,17 +9879,17 @@
     },
     {
       "clicks": 0,
-      "impressions": 24,
+      "impressions": 23,
       "ctr": 0,
-      "position": 8,
+      "position": 8.2,
       "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
       "query": "ebitda multiples by industry 2020"
     },
     {
       "clicks": 0,
-      "impressions": 19,
+      "impressions": 18,
       "ctr": 0,
-      "position": 9.1,
+      "position": 8.9,
       "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
       "query": "ebitda multiples by industry 2021"
     },
@@ -9828,9 +9903,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 34,
+      "impressions": 35,
       "ctr": 0,
-      "position": 27.1,
+      "position": 26.6,
       "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
       "query": "ebitda multiples provider"
     },
@@ -9868,9 +9943,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 48,
+      "impressions": 49,
       "ctr": 0,
-      "position": 44.8,
+      "position": 45,
       "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
       "query": "industry multiples database"
     },
@@ -9932,7 +10007,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 40,
+      "impressions": 41,
       "ctr": 0,
       "position": 13.4,
       "page": "https://www.iboadvisors.com/industries/restaurants",
@@ -9940,7 +10015,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 79,
+      "impressions": 83,
       "ctr": 0,
       "position": 8,
       "page": "https://www.iboadvisors.com/industries/restaurants",
@@ -9961,6 +10036,14 @@
       "position": 7,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "query": "ev/ebitda"
+    },
+    {
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 19,
+      "page": "https://www.iboadvisors.com/industries/restaurants",
+      "query": "food and beverage valuation multiples"
     },
     {
       "clicks": 0,
@@ -9988,7 +10071,7 @@
     },
     {
       "clicks": 0,
-      "impressions": 45,
+      "impressions": 48,
       "ctr": 0,
       "position": 6.8,
       "page": "https://www.iboadvisors.com/industries/restaurants",
@@ -10020,9 +10103,9 @@
     },
     {
       "clicks": 0,
-      "impressions": 14,
+      "impressions": 15,
       "ctr": 0,
-      "position": 11.2,
+      "position": 11.7,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "query": "restaurant business valuation multiples"
     },
@@ -10036,41 +10119,41 @@
     },
     {
       "clicks": 0,
-      "impressions": 15,
+      "impressions": 14,
       "ctr": 0,
-      "position": 12.3,
+      "position": 12.9,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "query": "restaurant ebitda multiples 2024"
     },
     {
       "clicks": 0,
-      "impressions": 19,
+      "impressions": 20,
       "ctr": 0,
-      "position": 24.9,
+      "position": 24.7,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "query": "restaurant industry valuation multiples"
     },
     {
       "clicks": 0,
-      "impressions": 24,
+      "impressions": 23,
       "ctr": 0,
-      "position": 16.3,
+      "position": 16.2,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "query": "restaurant multiples"
     },
     {
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 7,
       "ctr": 0,
-      "position": 17,
+      "position": 16.6,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "query": "restaurant valuation multiple"
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 15,
       "ctr": 0,
-      "position": 20,
+      "position": 27.3,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "query": "restaurant valuation multiples"
     },
@@ -10132,17 +10215,17 @@
     },
     {
       "clicks": 0,
-      "impressions": 17,
+      "impressions": 16,
       "ctr": 0,
-      "position": 2,
+      "position": 1.8,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "query": "what are the current restaurant ebitda multiples for 2024"
     },
     {
       "clicks": 0,
-      "impressions": 12,
+      "impressions": 13,
       "ctr": 0,
-      "position": 13.3,
+      "position": 13.8,
       "page": "https://www.iboadvisors.com/industries/restaurants",
       "query": "what multiple do restaurants sell for"
     },
@@ -10159,7 +10242,7 @@
     "strikingDistance": [
       {
         "clicks": 0,
-        "impressions": 327,
+        "impressions": 324,
         "ctr": 0,
         "position": 4.9,
         "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
@@ -10167,9 +10250,9 @@
       },
       {
         "clicks": 0,
-        "impressions": 264,
+        "impressions": 268,
         "ctr": 0,
-        "position": 10.5,
+        "position": 10.4,
         "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
         "query": "buyouts"
       },
@@ -10177,21 +10260,21 @@
         "clicks": 0,
         "impressions": 167,
         "ctr": 0,
-        "position": 10.5,
+        "position": 10.7,
         "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
         "query": "pe buyout"
       },
       {
         "clicks": 0,
-        "impressions": 127,
+        "impressions": 133,
         "ctr": 0,
-        "position": 9,
+        "position": 9.3,
         "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
         "query": "buyout"
       },
       {
         "clicks": 0,
-        "impressions": 111,
+        "impressions": 110,
         "ctr": 0,
         "position": 16.5,
         "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
@@ -10201,13 +10284,13 @@
         "clicks": 0,
         "impressions": 97,
         "ctr": 0,
-        "position": 14.1,
+        "position": 13.8,
         "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
         "query": "buyout companies"
       },
       {
         "clicks": 0,
-        "impressions": 79,
+        "impressions": 83,
         "ctr": 0,
         "position": 8,
         "page": "https://www.iboadvisors.com/industries/restaurants",
@@ -10215,23 +10298,23 @@
       },
       {
         "clicks": 1,
-        "impressions": 68,
-        "ctr": 0.0147,
-        "position": 11.3,
+        "impressions": 67,
+        "ctr": 0.0149,
+        "position": 11.2,
         "page": "https://www.iboadvisors.com/industries/restaurants",
         "query": "restaurant ebitda multiples"
       },
       {
         "clicks": 0,
-        "impressions": 60,
+        "impressions": 61,
         "ctr": 0,
-        "position": 10.7,
+        "position": 12.6,
         "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
         "query": "majority recapitalization"
       },
       {
         "clicks": 0,
-        "impressions": 52,
+        "impressions": 55,
         "ctr": 0,
         "position": 7.5,
         "page": "https://www.iboadvisors.com/blog/what-happens-after-private-equity-buys-your-company",
@@ -10239,9 +10322,9 @@
       },
       {
         "clicks": 0,
-        "impressions": 49,
+        "impressions": 50,
         "ctr": 0,
-        "position": 13.5,
+        "position": 13.9,
         "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
         "query": "family business buyout strategies"
       },
@@ -10255,7 +10338,7 @@
       },
       {
         "clicks": 0,
-        "impressions": 45,
+        "impressions": 48,
         "ctr": 0,
         "position": 6.8,
         "page": "https://www.iboadvisors.com/industries/restaurants",
@@ -10265,17 +10348,9 @@
         "clicks": 1,
         "impressions": 42,
         "ctr": 0.0238,
-        "position": 12.5,
+        "position": 11.8,
         "page": "https://www.iboadvisors.com/industries/restaurants",
         "query": "restaurant valuation ebitda multiple"
-      },
-      {
-        "clicks": 0,
-        "impressions": 42,
-        "ctr": 0,
-        "position": 13.6,
-        "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
-        "query": "equity buyout"
       },
       {
         "clicks": 0,
@@ -10287,7 +10362,15 @@
       },
       {
         "clicks": 0,
-        "impressions": 40,
+        "impressions": 41,
+        "ctr": 0,
+        "position": 13.8,
+        "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
+        "query": "equity buyout"
+      },
+      {
+        "clicks": 0,
+        "impressions": 41,
         "ctr": 0,
         "position": 13.4,
         "page": "https://www.iboadvisors.com/industries/restaurants",
@@ -10295,19 +10378,35 @@
       },
       {
         "clicks": 16,
-        "impressions": 37,
-        "ctr": 0.4324,
-        "position": 4.2,
+        "impressions": 38,
+        "ctr": 0.4211,
+        "position": 4.1,
         "page": "https://www.iboadvisors.com/",
         "query": "ibo advisors"
       },
       {
         "clicks": 0,
-        "impressions": 37,
+        "impressions": 38,
         "ctr": 0,
-        "position": 4.9,
+        "position": 4.8,
         "page": "https://www.iboadvisors.com/blog/how-pe-firms-value-a-company",
         "query": "how is my business valued when i approach a private equity firm"
+      },
+      {
+        "clicks": 0,
+        "impressions": 35,
+        "ctr": 0,
+        "position": 6.6,
+        "page": "https://www.iboadvisors.com/blog/minority-recapitalization-explained",
+        "query": "we're a family-owned business and want to take some money off the table while keeping control. which advisors can arrange a minority recapitalization?"
+      },
+      {
+        "clicks": 0,
+        "impressions": 35,
+        "ctr": 0,
+        "position": 17.9,
+        "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
+        "query": "private equity buyout fund"
       },
       {
         "clicks": 0,
@@ -10321,41 +10420,9 @@
         "clicks": 0,
         "impressions": 34,
         "ctr": 0,
-        "position": 6.6,
-        "page": "https://www.iboadvisors.com/blog/minority-recapitalization-explained",
-        "query": "we're a family-owned business and want to take some money off the table while keeping control. which advisors can arrange a minority recapitalization?"
-      },
-      {
-        "clicks": 0,
-        "impressions": 34,
-        "ctr": 0,
         "position": 10.1,
         "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
         "query": "buy outs"
-      },
-      {
-        "clicks": 0,
-        "impressions": 33,
-        "ctr": 0,
-        "position": 17.6,
-        "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
-        "query": "private equity buyout fund"
-      },
-      {
-        "clicks": 0,
-        "impressions": 31,
-        "ctr": 0,
-        "position": 9.1,
-        "page": "https://www.iboadvisors.com/",
-        "query": "what is an ibo in business"
-      },
-      {
-        "clicks": 0,
-        "impressions": 30,
-        "ctr": 0,
-        "position": 13.1,
-        "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
-        "query": "recapitalization vs sale"
       },
       {
         "clicks": 0,
@@ -10369,9 +10436,9 @@
         "clicks": 0,
         "impressions": 29,
         "ctr": 0,
-        "position": 11.3,
-        "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
-        "query": "what is a private equity buyout"
+        "position": 9,
+        "page": "https://www.iboadvisors.com/",
+        "query": "what is an ibo in business"
       },
       {
         "clicks": 0,
@@ -10380,6 +10447,14 @@
         "position": 7.9,
         "page": "https://www.iboadvisors.com/",
         "query": "ibo finance"
+      },
+      {
+        "clicks": 0,
+        "impressions": 28,
+        "ctr": 0,
+        "position": 14,
+        "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
+        "query": "recapitalization vs sale"
       },
       {
         "clicks": 0,
@@ -10393,17 +10468,17 @@
         "clicks": 0,
         "impressions": 27,
         "ctr": 0,
-        "position": 8.9,
-        "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
-        "query": "ebitda multiple by industry 2022"
+        "position": 11.3,
+        "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
+        "query": "what is a private equity buyout"
       },
       {
         "clicks": 0,
-        "impressions": 26,
+        "impressions": 27,
         "ctr": 0,
-        "position": 6.4,
-        "page": "https://www.iboadvisors.com/business-valuation-calculator",
-        "query": "free online calculator to check my company’s ebitda multiple"
+        "position": 9,
+        "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
+        "query": "ebitda multiple by industry 2022"
       },
       {
         "clicks": 0,
@@ -10415,11 +10490,11 @@
       },
       {
         "clicks": 0,
-        "impressions": 24,
+        "impressions": 25,
         "ctr": 0,
-        "position": 5.2,
-        "page": "https://www.iboadvisors.com/blog/selling-to-private-equity-pros-and-cons",
-        "query": "pros and cons of selling my insurance agency to private equity"
+        "position": 6.3,
+        "page": "https://www.iboadvisors.com/business-valuation-calculator",
+        "query": "free online calculator to check my company’s ebitda multiple"
       },
       {
         "clicks": 0,
@@ -10431,15 +10506,23 @@
       },
       {
         "clicks": 0,
-        "impressions": 24,
+        "impressions": 23,
         "ctr": 0,
-        "position": 9.5,
+        "position": 16.1,
+        "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
+        "query": "buyout equity"
+      },
+      {
+        "clicks": 0,
+        "impressions": 23,
+        "ctr": 0,
+        "position": 9.3,
         "page": "https://www.iboadvisors.com/business-valuation-calculator",
         "query": "ebitda valuation calculator"
       },
       {
         "clicks": 0,
-        "impressions": 24,
+        "impressions": 23,
         "ctr": 0,
         "position": 7.3,
         "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
@@ -10447,27 +10530,19 @@
       },
       {
         "clicks": 0,
-        "impressions": 24,
+        "impressions": 23,
         "ctr": 0,
-        "position": 8,
+        "position": 8.2,
         "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
         "query": "ebitda multiples by industry 2020"
       },
       {
         "clicks": 0,
-        "impressions": 24,
-        "ctr": 0,
-        "position": 16.3,
-        "page": "https://www.iboadvisors.com/industries/restaurants",
-        "query": "restaurant multiples"
-      },
-      {
-        "clicks": 0,
         "impressions": 23,
         "ctr": 0,
-        "position": 16.1,
-        "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
-        "query": "buyout equity"
+        "position": 16.2,
+        "page": "https://www.iboadvisors.com/industries/restaurants",
+        "query": "restaurant multiples"
       },
       {
         "clicks": 1,
@@ -10481,9 +10556,25 @@
         "clicks": 0,
         "impressions": 22,
         "ctr": 0,
-        "position": 11.1,
+        "position": 4.9,
+        "page": "https://www.iboadvisors.com/blog/selling-to-private-equity-pros-and-cons",
+        "query": "pros and cons of selling my insurance agency to private equity"
+      },
+      {
+        "clicks": 0,
+        "impressions": 22,
+        "ctr": 0,
+        "position": 11.2,
         "page": "https://www.iboadvisors.com/blog/what-happens-after-private-equity-buys-your-company",
         "query": "what happens after private equity buys a company"
+      },
+      {
+        "clicks": 0,
+        "impressions": 21,
+        "ctr": 0,
+        "position": 9.7,
+        "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
+        "query": "buy out"
       },
       {
         "clicks": 0,
@@ -10492,135 +10583,127 @@
         "position": 4,
         "page": "https://www.iboadvisors.com/blog/how-pe-firms-value-a-company",
         "query": "how do private equity acquisitions value companies?"
-      },
-      {
-        "clicks": 0,
-        "impressions": 20,
-        "ctr": 0,
-        "position": 9.7,
-        "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
-        "query": "buy out"
       }
     ],
     "lowCtr": [
       {
         "clicks": 10,
-        "impressions": 2864,
-        "ctr": 0.0035,
+        "impressions": 2934,
+        "ctr": 0.0034,
         "position": 9.9,
         "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
         "expectedCtr": 0.03
       },
       {
         "clicks": 8,
-        "impressions": 1817,
-        "ctr": 0.0044,
+        "impressions": 1862,
+        "ctr": 0.0043,
         "position": 8.7,
         "page": "https://www.iboadvisors.com/industries/restaurants",
         "expectedCtr": 0.03
       },
       {
-        "clicks": 2,
-        "impressions": 1799,
-        "ctr": 0.0011,
-        "position": 16.3,
+        "clicks": 1,
+        "impressions": 1803,
+        "ctr": 0.0006,
+        "position": 16.6,
         "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
         "expectedCtr": 0.01
       },
       {
-        "clicks": 17,
-        "impressions": 1634,
-        "ctr": 0.0104,
+        "clicks": 18,
+        "impressions": 1719,
+        "ctr": 0.0105,
         "position": 6.4,
         "page": "https://www.iboadvisors.com/blog/what-happens-after-private-equity-buys-your-company",
         "expectedCtr": 0.03
       },
       {
-        "clicks": 15,
-        "impressions": 1504,
-        "ctr": 0.01,
-        "position": 8.5,
+        "clicks": 16,
+        "impressions": 1563,
+        "ctr": 0.0102,
+        "position": 8.6,
         "page": "https://www.iboadvisors.com/business-valuation-calculator",
         "expectedCtr": 0.03
       },
       {
         "clicks": 1,
-        "impressions": 759,
+        "impressions": 762,
         "ctr": 0.0013,
-        "position": 22,
+        "position": 22.9,
         "page": "https://www.iboadvisors.com/blog",
         "expectedCtr": 0.004
       },
       {
         "clicks": 0,
-        "impressions": 549,
+        "impressions": 552,
         "ctr": 0,
-        "position": 8.4,
+        "position": 8.6,
         "page": "https://www.iboadvisors.com/blog/family-business-succession-planning",
         "expectedCtr": 0.03
       },
       {
         "clicks": 2,
-        "impressions": 510,
+        "impressions": 517,
         "ctr": 0.0039,
         "position": 9,
         "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
         "expectedCtr": 0.03
       },
       {
-        "clicks": 0,
-        "impressions": 383,
-        "ctr": 0,
-        "position": 15.2,
-        "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
-        "expectedCtr": 0.01
-      },
-      {
         "clicks": 1,
-        "impressions": 376,
-        "ctr": 0.0027,
-        "position": 8.4,
+        "impressions": 395,
+        "ctr": 0.0025,
+        "position": 8.2,
         "page": "https://www.iboadvisors.com/blog/earnout-in-business-sale",
         "expectedCtr": 0.03
       },
       {
+        "clicks": 0,
+        "impressions": 388,
+        "ctr": 0,
+        "position": 15.3,
+        "page": "https://www.iboadvisors.com/ebitda-multiples-by-industry",
+        "expectedCtr": 0.01
+      },
+      {
         "clicks": 5,
-        "impressions": 304,
-        "ctr": 0.0164,
+        "impressions": 324,
+        "ctr": 0.0154,
         "position": 6.1,
         "page": "https://www.iboadvisors.com/blog/private-equity-management-fees-portfolio-company",
         "expectedCtr": 0.03
       },
       {
         "clicks": 3,
-        "impressions": 262,
-        "ctr": 0.0115,
-        "position": 8.9,
+        "impressions": 263,
+        "ctr": 0.0114,
+        "position": 9,
         "page": "https://www.iboadvisors.com/blog/how-private-equity-actually-finances-a-buyout",
         "expectedCtr": 0.03
       },
       {
         "clicks": 2,
-        "impressions": 248,
-        "ctr": 0.0081,
-        "position": 4.6,
+        "impressions": 223,
+        "ctr": 0.009,
+        "position": 4.7,
         "page": "https://www.iboadvisors.com/blog/private-equity-holding-period",
         "expectedCtr": 0.06
       },
       {
         "clicks": 1,
-        "impressions": 121,
-        "ctr": 0.0083,
-        "position": 6.5,
-        "page": "https://www.iboadvisors.com/blog/minority-recapitalization-explained",
+        "impressions": 119,
+        "ctr": 0.0084,
+        "position": 5.6,
+        "page": "https://www.iboadvisors.com/blog/alternatives-to-selling-to-private-equity",
         "expectedCtr": 0.03
       },
       {
-        "clicks": 0,
+        "clicks": 1,
         "impressions": 119,
-        "ctr": 0,
-        "position": 6.1,
-        "page": "https://www.iboadvisors.com/blog/alternatives-to-selling-to-private-equity",
+        "ctr": 0.0084,
+        "position": 6.6,
+        "page": "https://www.iboadvisors.com/blog/minority-recapitalization-explained",
         "expectedCtr": 0.03
       }
     ],
@@ -10630,13 +10713,13 @@
         "pages": [
           {
             "page": "https://www.iboadvisors.com/",
-            "impressions": 37,
-            "position": 4.2
+            "impressions": 38,
+            "position": 4.1
           },
           {
             "page": "https://www.iboadvisors.com/blog",
-            "impressions": 32,
-            "position": 1.9
+            "impressions": 33,
+            "position": 1.8
           },
           {
             "page": "https://www.iboadvisors.com/blog/earnout-in-business-sale",
@@ -10650,7 +10733,7 @@
           },
           {
             "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
-            "impressions": 29,
+            "impressions": 30,
             "position": 2.6
           },
           {
@@ -10670,18 +10753,18 @@
         "pages": [
           {
             "page": "https://www.iboadvisors.com/",
-            "impressions": 13,
-            "position": 5.2
+            "impressions": 17,
+            "position": 5.7
           },
           {
             "page": "https://www.iboadvisors.com/blog",
-            "impressions": 6,
-            "position": 7.7
+            "impressions": 8,
+            "position": 10.6
           },
           {
             "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
-            "impressions": 13,
-            "position": 4.9
+            "impressions": 16,
+            "position": 4.4
           }
         ]
       },
@@ -10690,8 +10773,13 @@
         "pages": [
           {
             "page": "https://www.iboadvisors.com/",
-            "impressions": 31,
-            "position": 9.1
+            "impressions": 29,
+            "position": 9
+          },
+          {
+            "page": "https://www.iboadvisors.com/blog/independent-buyout-explained",
+            "impressions": 1,
+            "position": 7
           },
           {
             "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
@@ -10720,13 +10808,13 @@
         "pages": [
           {
             "page": "https://www.iboadvisors.com/blog",
-            "impressions": 37,
-            "position": 28.7
+            "impressions": 34,
+            "position": 30.1
           },
           {
             "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
             "impressions": 97,
-            "position": 14.1
+            "position": 13.8
           }
         ]
       },
@@ -10735,13 +10823,13 @@
         "pages": [
           {
             "page": "https://www.iboadvisors.com/blog",
-            "impressions": 33,
-            "position": 26.7
+            "impressions": 32,
+            "position": 27
           },
           {
             "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
-            "impressions": 26,
-            "position": 22.2
+            "impressions": 25,
+            "position": 21.1
           }
         ]
       },
@@ -10750,7 +10838,7 @@
         "pages": [
           {
             "page": "https://www.iboadvisors.com/blog",
-            "impressions": 43,
+            "impressions": 44,
             "position": 34.5
           },
           {
@@ -10770,8 +10858,8 @@
           },
           {
             "page": "https://www.iboadvisors.com/blog/majority-recapitalization-vs-sale",
-            "impressions": 60,
-            "position": 10.7
+            "impressions": 61,
+            "position": 12.6
           }
         ]
       },
@@ -10800,8 +10888,8 @@
           },
           {
             "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
-            "impressions": 33,
-            "position": 26.2
+            "impressions": 34,
+            "position": 26.1
           }
         ]
       },
@@ -10811,11 +10899,11 @@
           {
             "page": "https://www.iboadvisors.com/blog",
             "impressions": 28,
-            "position": 23.3
+            "position": 23.9
           },
           {
             "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
-            "impressions": 63,
+            "impressions": 65,
             "position": 25.6
           }
         ]
@@ -10835,7 +10923,7 @@
           },
           {
             "page": "https://www.iboadvisors.com/blog/minority-recapitalization-explained",
-            "impressions": 34,
+            "impressions": 35,
             "position": 6.6
           }
         ]
@@ -10845,13 +10933,13 @@
         "pages": [
           {
             "page": "https://www.iboadvisors.com/blog/how-private-equity-actually-finances-a-buyout",
-            "impressions": 21,
-            "position": 22.3
+            "impressions": 22,
+            "position": 22.2
           },
           {
             "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
             "impressions": 23,
-            "position": 53
+            "position": 55
           },
           {
             "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
@@ -10870,8 +10958,8 @@
           },
           {
             "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
-            "impressions": 15,
-            "position": 15.5
+            "impressions": 16,
+            "position": 15.7
           }
         ]
       },
@@ -10900,8 +10988,8 @@
           },
           {
             "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
-            "impressions": 264,
-            "position": 10.5
+            "impressions": 268,
+            "position": 10.4
           }
         ]
       },
@@ -10910,8 +10998,8 @@
         "pages": [
           {
             "page": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
-            "impressions": 42,
-            "position": 13.6
+            "impressions": 41,
+            "position": 13.8
           },
           {
             "page": "https://www.iboadvisors.com/blog/types-of-buyouts",
