@@ -1,5 +1,5 @@
 {
-  "inspectedAt": "2026-12-12T03:58:34.683Z",
+  "inspectedAt": "2026-12-13T02:33:51.018Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
@@ -185,7 +185,7 @@
       "url": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-11-20T07:20:38Z",
+      "lastCrawlTime": "2026-12-01T19:37:59Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
