@@ -1,11 +1,11 @@
 {
-  "inspectedAt": "2026-12-14T02:21:04.062Z",
+  "inspectedAt": "2026-12-15T08:13:28.395Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-12-04T22:01:11Z",
+      "lastCrawlTime": "2026-12-15T01:03:50Z",
       "googleCanonical": "https://www.iboadvisors.com/",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
@@ -41,7 +41,7 @@
       "url": "https://www.iboadvisors.com/business-valuation-calculator",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-12-01T09:46:32Z",
+      "lastCrawlTime": "2026-12-03T14:12:28Z",
       "googleCanonical": "https://www.iboadvisors.com/business-valuation-calculator",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
