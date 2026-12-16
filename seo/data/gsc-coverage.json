@@ -1,5 +1,5 @@
 {
-  "inspectedAt": "2026-12-15T08:13:28.395Z",
+  "inspectedAt": "2026-12-16T20:10:58.098Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
@@ -228,8 +228,8 @@
     },
     {
       "url": "https://www.iboadvisors.com/blog/how-pe-firms-value-a-company",
-      "verdict": "PASS",
-      "coverageState": "Submitted and indexed",
+      "verdict": "NEUTRAL",
+      "coverageState": "Crawled - currently not indexed",
       "lastCrawlTime": "2026-11-06T09:51:08Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/how-pe-firms-value-a-company",
       "robotsTxtState": "ALLOWED",
