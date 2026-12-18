@@ -1,5 +1,5 @@
 {
-  "inspectedAt": "2026-12-17T17:05:00.267Z",
+  "inspectedAt": "2026-12-18T16:38:26.135Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
@@ -185,7 +185,7 @@
       "url": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-12-01T19:37:59Z",
+      "lastCrawlTime": "2026-12-17T19:24:55Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/private-equity-buyout-explained",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
@@ -203,7 +203,7 @@
       "url": "https://www.iboadvisors.com/blog/selling-to-private-equity-pros-and-cons",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-11-03T18:17:09Z",
+      "lastCrawlTime": "2026-12-18T11:05:12Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/selling-to-private-equity-pros-and-cons",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
