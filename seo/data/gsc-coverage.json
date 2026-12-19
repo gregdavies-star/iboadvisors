@@ -1,11 +1,11 @@
 {
-  "inspectedAt": "2026-12-18T16:38:26.135Z",
+  "inspectedAt": "2026-12-19T15:43:41.124Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-12-15T01:03:50Z",
+      "lastCrawlTime": "2026-12-19T14:39:59Z",
       "googleCanonical": "https://www.iboadvisors.com/",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
@@ -239,7 +239,7 @@
       "url": "https://www.iboadvisors.com/blog/alternatives-to-selling-to-private-equity",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-11-18T00:41:27Z",
+      "lastCrawlTime": "2026-11-20T20:18:10Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/alternatives-to-selling-to-private-equity",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
