@@ -1,11 +1,11 @@
 {
-  "inspectedAt": "2026-12-22T17:52:25.433Z",
+  "inspectedAt": "2026-12-23T17:45:20.366Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-12-19T14:39:59Z",
+      "lastCrawlTime": "2026-12-23T06:56:36Z",
       "googleCanonical": "https://www.iboadvisors.com/",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
