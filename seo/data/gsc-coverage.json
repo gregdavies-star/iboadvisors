@@ -1,5 +1,5 @@
 {
-  "inspectedAt": "2026-12-23T17:45:20.366Z",
+  "inspectedAt": "2026-12-24T17:34:16.173Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
@@ -327,8 +327,8 @@
     },
     {
       "url": "https://www.iboadvisors.com/blog/ibo-vs-pe-numbers-comparison",
-      "verdict": "PASS",
-      "coverageState": "Submitted and indexed",
+      "verdict": "NEUTRAL",
+      "coverageState": "Crawled - currently not indexed",
       "lastCrawlTime": "2026-10-29T10:15:37Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/ibo-vs-pe-numbers-comparison",
       "robotsTxtState": "ALLOWED",
