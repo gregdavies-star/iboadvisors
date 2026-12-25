@@ -1,5 +1,5 @@
 {
-  "inspectedAt": "2026-12-24T17:34:16.173Z",
+  "inspectedAt": "2026-12-25T17:31:30.729Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
@@ -86,7 +86,7 @@
       "url": "https://www.iboadvisors.com/blog/private-equity-management-fees-portfolio-company",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-12-04T18:15:49Z",
+      "lastCrawlTime": "2026-12-19T11:52:06Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/private-equity-management-fees-portfolio-company",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
