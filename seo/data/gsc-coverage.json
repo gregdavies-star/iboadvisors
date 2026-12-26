@@ -1,5 +1,5 @@
 {
-  "inspectedAt": "2026-12-25T17:31:30.729Z",
+  "inspectedAt": "2026-12-26T16:48:39.920Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
@@ -212,7 +212,7 @@
       "url": "https://www.iboadvisors.com/blog/how-to-sell-a-business-to-private-equity",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-11-03T18:39:10Z",
+      "lastCrawlTime": "2026-12-26T06:21:30Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/how-to-sell-a-business-to-private-equity",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
@@ -338,7 +338,7 @@
       "url": "https://www.iboadvisors.com/blog/business-exit-planning-every-option",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-11-06T19:33:03Z",
+      "lastCrawlTime": "2026-12-26T10:53:17Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/business-exit-planning-every-option",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
