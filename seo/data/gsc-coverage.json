@@ -1,5 +1,5 @@
 {
-  "inspectedAt": "2026-12-31T18:24:28.240Z",
+  "inspectedAt": "2027-01-01T18:44:27.830Z",
   "results": [
     {
       "url": "https://www.iboadvisors.com/",
@@ -86,7 +86,7 @@
       "url": "https://www.iboadvisors.com/blog/private-equity-management-fees-portfolio-company",
       "verdict": "PASS",
       "coverageState": "Submitted and indexed",
-      "lastCrawlTime": "2026-12-27T04:00:14Z",
+      "lastCrawlTime": "2026-12-31T03:09:43Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/private-equity-management-fees-portfolio-company",
       "robotsTxtState": "ALLOWED",
       "indexingState": "INDEXING_ALLOWED"
@@ -228,8 +228,8 @@
     },
     {
       "url": "https://www.iboadvisors.com/blog/how-pe-firms-value-a-company",
-      "verdict": "NEUTRAL",
-      "coverageState": "Crawled - currently not indexed",
+      "verdict": "PASS",
+      "coverageState": "Submitted and indexed",
       "lastCrawlTime": "2026-11-06T09:51:08Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/how-pe-firms-value-a-company",
       "robotsTxtState": "ALLOWED",
@@ -318,8 +318,8 @@
     },
     {
       "url": "https://www.iboadvisors.com/blog/management-buyout-financing",
-      "verdict": "PASS",
-      "coverageState": "Submitted and indexed",
+      "verdict": "NEUTRAL",
+      "coverageState": "Crawled - currently not indexed",
       "lastCrawlTime": "2026-11-15T06:33:36Z",
       "googleCanonical": "https://www.iboadvisors.com/blog/management-buyout-financing",
       "robotsTxtState": "ALLOWED",
